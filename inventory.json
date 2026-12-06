@@ -1,0 +1,109 @@
+[
+  {
+    "part_no": "BRG-6205-2RS",
+    "part": "Deep-groove ball bearing 6205",
+    "fits": "P-101\u2013P-104 motors",
+    "equipment": [
+      "P-101",
+      "P-102",
+      "P-103",
+      "P-104"
+    ],
+    "stock": 6,
+    "unit": "pcs",
+    "reorder_level": 2,
+    "status": "in stock",
+    "eta": null
+  },
+  {
+    "part_no": "BRG-6308-2RS",
+    "part": "Deep-groove ball bearing 6308",
+    "fits": "P-105\u2013P-106 motors",
+    "equipment": [
+      "P-105",
+      "P-106"
+    ],
+    "stock": 2,
+    "unit": "pcs",
+    "reorder_level": 2,
+    "status": "in stock \u2014 at reorder level",
+    "eta": null
+  },
+  {
+    "part_no": "SEL-M45-CARB",
+    "part": "Mechanical seal, 45 mm",
+    "fits": "P-103, P-104",
+    "equipment": [
+      "P-103",
+      "P-104"
+    ],
+    "stock": 3,
+    "unit": "pcs",
+    "reorder_level": 1,
+    "status": "in stock",
+    "eta": null
+  },
+  {
+    "part_no": "SEL-M55-CARB",
+    "part": "Mechanical seal, 55 mm",
+    "fits": "P-105, P-106",
+    "equipment": [
+      "P-105",
+      "P-106"
+    ],
+    "stock": 0,
+    "unit": "pcs",
+    "reorder_level": 1,
+    "status": "out of stock \u2014 on order",
+    "eta": "5 Dec 2026"
+  },
+  {
+    "part_no": "IMP-160-CI",
+    "part": "Impeller, closed, 160 mm",
+    "fits": "P-103",
+    "equipment": [
+      "P-103"
+    ],
+    "stock": 1,
+    "unit": "pcs",
+    "reorder_level": 1,
+    "status": "in stock \u2014 at reorder level",
+    "eta": null
+  },
+  {
+    "part_no": "CPL-L110-RUB",
+    "part": "Coupling spider, L-110",
+    "fits": "P-101\u2013P-106",
+    "equipment": [
+      "P-101",
+      "P-102",
+      "P-103",
+      "P-104",
+      "P-105",
+      "P-106"
+    ],
+    "stock": 12,
+    "unit": "pcs",
+    "reorder_level": 4,
+    "status": "in stock",
+    "eta": null
+  },
+  {
+    "part_no": "OIL-VG46-20L",
+    "part": "ISO VG 46 turbine oil, 20 L",
+    "fits": "All pumps",
+    "equipment": [
+      "P-101",
+      "P-102",
+      "P-103",
+      "P-104",
+      "P-105",
+      "P-106"
+    ],
+    "stock": 8,
+    "unit": "drums",
+    "reorder_level": 3,
+    "status": "in stock",
+    "eta": null
+  }
+]

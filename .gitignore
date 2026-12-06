@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.log
+# Internal working notes — needed for the submission, not part of the public repo
+demo-script.md
+prototype-deck-draft.md
+submission-texts.md
+submission-checklist.md
+morning-test-checklist.md
+research-verified.md
+social-draft.md
+retrieval_test_results.md
+demo-script-2min.md

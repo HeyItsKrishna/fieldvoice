@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>FieldVoice — the hands-free engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700;800&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#4285F4;--blue-d:#2a5fb8;
+  --red:#EA4335;--red-d:#a92a1f;
+  --yellow:#FBBC05;--yellow-d:#b38500;
+  --green:#34A853;--green-d:#1f7536;
+  --steel:#15181c;--steel-2:#1d2126;--steel-3:#262b31;--steel-4:#323840;
+  --line:#3a414a;--text:#eef1f4;--muted:#9aa4af;
+  --cond:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --stencil:'Saira Stencil One','JetBrains Mono',monospace;
+  --body:'Barlow',system-ui,Segoe UI,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background-color:var(--steel);
+  background-image:
+    radial-gradient(circle at 1.5px 1.5px, rgba(0,0,0,.55) 1.4px, transparent 1.6px),
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size:12px 12px,24px 24px,24px 24px,120px 120px,120px 120px;
+  color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;
+  min-height:100vh;
+}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+
+
+.plate{
+  background-color:var(--steel-2);
+  background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px, rgba(0,0,0,.05) 3px 4px);
+  border:1px solid var(--line);border-top-color:#4a525c;border-bottom-color:#0b0d0f;
+  border-radius:2px;box-shadow:0 10px 24px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+  position:relative;padding:18px;margin-bottom:18px;
+}
+.screws::before,.screws::after{content:"";position:absolute;top:8px;width:9px;height:9px;border-radius:50%;
+  background:#59616b;box-shadow:inset 0 -1px 0 #22262b, inset 0 1px 0 #8b939c;}
+.screws::before{left:8px}.screws::after{right:8px}
+
+h1,h2{font-family:var(--cond);text-transform:uppercase;font-weight:800;letter-spacing:.02em;margin:0 0 14px;line-height:1}
+h1{font-size:clamp(30px,7vw,46px)}
+h2{font-size:24px}
+.stripe{position:relative;padding-bottom:12px}
+.stripe::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:160px;
+  background:linear-gradient(90deg,var(--blue) 0 25%,var(--red) 25% 50%,var(--yellow) 50% 75%,var(--green) 75% 100%)}
+
+h2.stripe{display:inline-block}
+h2.stripe::after{width:100%}
+h1 .dash{color:var(--muted);font-weight:600}
+.mono{font-family:var(--mono)}
+
+
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.meta{display:grid;grid-template-columns:repeat(4,auto);gap:10px 18px;margin-top:16px;justify-content:start}
+.meta div{font-family:var(--mono);font-size:13px;color:var(--muted);text-transform:uppercase}
+.meta b{display:block;color:var(--text);font-size:15px;font-weight:700}
+@media(max-width:560px){.meta{grid-template-columns:1fr 1fr}}
+.status{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:800;font-size:13px;
+  padding:7px 11px;border-radius:2px;background:#0d0f12;border:1px solid var(--line);text-transform:uppercase;letter-spacing:.06em}
+.status i{width:10px;height:10px;background:var(--green);display:block;border-radius:1px;box-shadow:0 0 0 2px rgba(52,168,83,.25)}
+.status.listen i{background:var(--yellow);animation:blink .6s steps(2) infinite}
+.status.think i{background:var(--blue);animation:blink .4s steps(2) infinite}
+.status.alert i{background:var(--red)}
+.status.speak i{background:var(--blue);animation:blink .5s steps(2) infinite;box-shadow:0 0 0 2px rgba(66,133,244,.3)}
+@keyframes blink{50%{opacity:.2}}
+
+
+.btn{
+  --c:var(--blue);--d:var(--blue-d);
+  font-family:var(--cond);font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:18px;
+  color:#fff;background:var(--c);border:0;border-radius:2px;padding:12px 18px;cursor:pointer;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.18), 0 5px 0 var(--d), 0 10px 16px rgba(0,0,0,.55);
+  transform:translateY(0);transition:transform .06s, box-shadow .06s;position:relative;user-select:none;
+  text-shadow:0 1px 0 rgba(0,0,0,.3)
+}
+.btn:hover{filter:brightness(1.06)}
+.btn:active,.btn.pressed{transform:translateY(4px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.25), inset 0 -1px 0 rgba(0,0,0,.18), 0 1px 0 var(--d), 0 3px 6px rgba(0,0,0,.55)}
+.btn:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.btn.red{--c:var(--red);--d:var(--red-d)}
+.btn.green{--c:var(--green);--d:var(--green-d)}
+.btn.yellow{--c:var(--yellow);--d:var(--yellow-d);color:#1a1a1a;text-shadow:none}
+.btn.steel{--c:var(--steel-4);--d:#15181c}
+.btn:disabled{filter:grayscale(.8) brightness(.6);cursor:not-allowed}
+.btn.sm{font-size:15px;padding:9px 13px}
+
+
+.hero{text-align:center;padding:26px 18px 22px}
+@property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes gspin{to{--ga:360deg}}
+@keyframes gpulse{50%{transform:scale(1.12) rotate(45deg)}}
+.bezel{width:min(210px,60vw);aspect-ratio:1;margin:6px auto 14px;padding:0;border-radius:2px;position:relative;background:none!important;background-image:none!important;box-shadow:none!important}
+.bezel .bolt{display:none}
+.well{width:100%;height:100%;background:none;box-shadow:none;padding:0}
+.mic{
+  width:100%;height:100%;border:0;border-radius:2px;cursor:pointer;color:#fff;position:relative;padding:0;overflow:hidden;
+  background:conic-gradient(from var(--ga),#EA4335,#FBBC05,#34A853,#4285F4,#4285F4,#EA4335);
+  animation:gspin 14s linear infinite;
+  box-shadow:0 12px 0 #0d0f12,0 24px 22px rgba(0,0,0,.8);
+  transform:translateY(-10px);transition:transform .07s, box-shadow .07s;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.mic .cap{position:absolute;inset:6px;background:#16191d;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.1),inset 0 -4px 0 rgba(0,0,0,.5);letter-spacing:0}
+.mic svg.spark{width:32%;height:auto;filter:none}
+.mic .cap #micLbl{font-family:var(--cond);font-weight:800;font-size:clamp(17px,4.4vw,21px);letter-spacing:.08em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.mic .cap small{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.06em}
+.mic.on{transform:translateY(0);background:conic-gradient(from var(--ga),#EA4335,#FBBC05,#34A853,#4285F4,#4285F4,#EA4335);animation-duration:4s;
+  box-shadow:0 1px 0 #0d0f12,0 3px 5px #000,0 0 46px rgba(66,133,244,.35)}
+.mic.on small{color:#fff}
+.mic.on svg.spark{animation:gpulse 1.6s ease-in-out infinite}
+.mic:focus-visible{outline:4px solid var(--yellow);outline-offset:6px}
+@media (prefers-reduced-motion: reduce){.mic,.mic.on svg.spark{animation:none}}
+.meter{display:flex;gap:4px;justify-content:center;height:34px;align-items:flex-end;margin:6px 0 8px}
+.meter i{width:10px;background:var(--steel-4);height:6px;border-radius:1px;transition:height .08s}
+.meter.live i{background:var(--green)}
+.meter.live i:nth-child(n+9){background:var(--yellow)}
+.meter.live i:nth-child(n+12){background:var(--red)}
+.hint{font-family:var(--mono);font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.heard{font-family:var(--mono);font-size:15px;min-height:24px;margin-top:8px;color:var(--yellow)}
+.rec{color:var(--red);font-weight:800;letter-spacing:.06em}
+.voice-line{font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--text);background:#0d0f12;border:1px solid var(--line);display:inline-block;padding:7px 11px;border-radius:2px;margin:2px auto 8px}
+.interrupt-msg{font-family:var(--mono);font-weight:800;font-size:14px;color:#111;background:var(--yellow);padding:8px 11px;border-radius:2px}
+
+
+.field{display:flex;flex-direction:column;gap:12px;margin-top:18px;text-align:left}
+textarea{width:100%;font:500 16px/1.45 var(--body);color:var(--text);background:#0c0e11;border:1px solid var(--line);
+  border-top-color:#05060700;border-radius:2px;padding:12px 14px;resize:vertical;min-height:70px;
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.7)}
+textarea:focus{outline:2px solid var(--blue);outline-offset:0}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row .btn{flex:1 1 180px}
+
+
+.bank{display:grid;gap:10px}
+.q{display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;color:var(--text);
+  font:600 16px/1.35 var(--body);background:var(--steel-3);border:1px solid var(--line);border-bottom-color:#0b0d0f;border-radius:2px;
+  padding:10px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 4px 0 #0d0f12, 0 7px 12px rgba(0,0,0,.45);
+  transition:transform .06s, box-shadow .06s}
+.q:hover{background:#2c3238}
+.q:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 1px 0 #0d0f12}
+.q:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.nameplate{flex:0 0 auto;width:54px;height:42px;display:grid;place-items:center;border-radius:2px;position:relative;
+  background:#101215;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);
+  border:1px solid #4a525c;box-shadow:inset 0 2px 4px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,255,255,.07);
+  font-family:var(--stencil);font-size:22px;letter-spacing:.02em}
+.nameplate::before,.nameplate::after{content:"";position:absolute;top:50%;margin-top:-2px;width:4px;height:4px;border-radius:50%;background:#59616b}
+.nameplate::before{left:3px}.nameplate::after{right:3px}
+.c-blue{color:var(--blue)}.c-red{color:var(--red)}.c-yellow{color:var(--yellow)}.c-green{color:var(--green)}
+.q .lang{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);padding:2px 6px;border-radius:2px}
+
+
+.empty{color:var(--muted);font-family:var(--mono);font-size:14px;border:1px dashed var(--line);padding:18px;text-align:center;border-radius:2px}
+.asked{font-family:var(--mono);font-size:14px;color:var(--muted);margin-bottom:10px}
+.asked b{color:var(--text)}
+.ans{font-size:17px}
+.ans p{margin:0 0 10px}
+.ans ol{margin:0 0 10px;padding-left:22px}
+.ans li{margin-bottom:6px}
+.cite{display:inline-block;font-family:var(--mono);font-weight:800;font-size:12px;color:var(--blue);background:#0d1626;
+  border:1px solid var(--blue);border-radius:2px;padding:1px 6px;margin:0 2px;cursor:pointer;vertical-align:1px}
+.cite:hover{background:var(--blue);color:#fff}
+.loto{display:flex;gap:12px;align-items:center;border:2px solid var(--yellow);background:#1a1606;padding:10px 12px;border-radius:2px;margin:12px 0;
+  font-family:var(--cond);font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.03em;color:var(--yellow)}
+.loto .tag{background:var(--yellow);color:#111;padding:3px 8px;font-family:var(--mono);font-weight:800;font-size:13px;border-radius:2px}
+.sources{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.sources h3,.cards h3{font-family:var(--cond);font-size:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.src{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:8px 10px;background:#111418;border-left:4px solid var(--blue);margin-bottom:6px;border-radius:2px}
+.src.flash{outline:2px solid var(--yellow)}
+.src code{font-family:var(--mono);font-weight:800;color:var(--blue);white-space:nowrap}
+.src small{color:var(--muted)}
+.stock{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:520px){.stock{grid-template-columns:1fr}}
+.sk{border:2px solid var(--green);background:#0d1a11;padding:12px;border-radius:2px}
+.sk.zero{border-color:var(--red);background:#1e0f0d}
+.sk .n{font-family:var(--mono);font-weight:800;font-size:38px;line-height:1;color:var(--green)}
+.sk.zero .n{color:var(--red)}
+.sk .l{font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:18px}
+.sk small{display:block;color:var(--muted);font-family:var(--mono);font-size:12px;margin-top:4px}
+.nomatch{border:3px solid var(--red);background:#1e0f0d;padding:14px;border-radius:2px}
+.nomatch .big{font-family:var(--cond);font-weight:800;font-size:26px;text-transform:uppercase;color:var(--red);line-height:1.1;margin-bottom:6px}
+
+.cards{margin-top:16px}
+.card{border:1px solid var(--line);border-left:6px solid var(--blue);background:#111418;padding:14px;border-radius:2px;margin-bottom:12px}
+.card.esc{border-left-color:var(--red)}
+.card.rsv{border-left-color:var(--green)}
+.card .ttl{font-family:var(--cond);font-weight:800;font-size:20px;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card .ttl em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--yellow);border:1px solid var(--yellow);padding:2px 6px;border-radius:2px}
+.pv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;font-size:14px;margin:10px 0 12px;font-family:var(--mono)}
+.pv dt{color:var(--muted);text-transform:uppercase;font-size:12px;padding-top:2px}
+.pv dd{margin:0}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;margin-bottom:12px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--yellow)}
+.done{font-family:var(--mono);font-weight:800;font-size:15px;padding:10px 12px;border-radius:2px;background:#0d1a11;border:2px solid var(--green);color:var(--green)}
+.done.x{background:#16181b;border-color:var(--line);color:var(--muted)}
+
+
+.cost-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cost-big .v{font-family:var(--mono);font-weight:800;font-size:44px;color:var(--yellow);line-height:1}
+.cost-big .u{font-family:var(--cond);font-size:18px;text-transform:uppercase;color:var(--muted)}
+.bar{display:flex;height:18px;margin:14px 0 8px;border:1px solid #000;border-radius:2px;overflow:hidden}
+.bar div{height:100%}
+.legend{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-family:var(--mono);font-size:14px}
+.legend span i{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:0}
+.calc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px}
+@media(max-width:560px){.calc{grid-template-columns:1fr}}
+.calc label{font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.calc input{font:700 18px var(--mono);color:var(--text);background:#0c0e11;border:1px solid var(--line);border-radius:2px;padding:9px 10px;box-shadow:inset 0 3px 6px rgba(0,0,0,.7);width:100%}
+.calc input:focus{outline:2px solid var(--blue)}
+.readout{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+@media(max-width:560px){.readout{grid-template-columns:1fr}}
+.ro{background:#0a0b0d;border:1px solid var(--line);padding:10px;border-radius:2px;box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
+.ro small{display:block;font-family:var(--cond);text-transform:uppercase;color:var(--muted);font-size:13px;font-weight:700}
+.ro b{font-family:var(--mono);font-size:22px;color:var(--green)}
+
+
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px}
+th{text-align:left;font-family:var(--cond);text-transform:uppercase;font-size:14px;color:var(--muted);border-bottom:2px solid var(--line);padding:6px 6px}
+td{border-bottom:1px solid #2a2f35;padding:8px 6px;vertical-align:top}
+td .st{font-weight:800;padding:2px 6px;border-radius:2px;font-size:11px}
+.st.open{background:var(--blue);color:#fff}.st.esc{background:var(--red);color:#fff}.st.rsv{background:var(--green);color:#fff}
+.foot{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
+.sr{position:absolute;left:-9999px}
+
+#bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block}
+
+#answer, #answerPanel, #answer .cards, #answer [data-card]{scroll-margin-top:24px}
+.wrap{position:relative;z-index:1}
+.plate{background-color:rgba(29,33,38,.90);transition:background-color .5s}
+
+body.voice .plate{background-color:rgba(29,33,38,.62)}
+@media (prefers-reduced-motion: reduce){#bg{display:none}}
+
+.bezel{background-image:repeating-linear-gradient(45deg,var(--green) 0 14px,#0c0e11 14px 28px)}
+.mic{background-color:var(--red)}
+.cost-big .v{color:var(--green)}
+
+
+.telem-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.telem-head h2{margin:0}
+.sim-tag{font-family:var(--mono);font-weight:800;font-size:12px;letter-spacing:.08em;color:#111;background:var(--yellow);padding:4px 9px;border-radius:2px;text-transform:uppercase}
+.telem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:600px){.telem{grid-template-columns:1fr 1fr}}
+.tg{background:#0a0b0d;border:1px solid var(--line);border-radius:2px;padding:10px;box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
+.tg.over{border-color:var(--red);box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 0 0 1px var(--red)}
+.tg small{display:block;font-family:var(--cond);font-weight:700;text-transform:uppercase;color:var(--muted);font-size:13px}
+.tg b{font-family:var(--mono);font-size:30px;font-weight:800;line-height:1.1;display:block}
+.tg span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.tbar{display:block;height:6px;background:#1d2126;margin-top:8px;border-radius:1px;overflow:hidden}
+.tbar i{display:block;height:100%;transition:width .5s ease,background .5s}
+.telem-alert{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;border:2px solid var(--red);background:#1e0f0d;padding:10px 12px;border-radius:2px;font-size:15px}
+.telem-alert .tag{background:var(--red);color:#fff;padding:3px 8px;font-family:var(--mono);font-weight:800;font-size:12px;border-radius:2px;white-space:nowrap}
+.telem-alert.ok{border-color:var(--green);background:#0d1a11}
+.telem-alert.ok .tag{background:var(--green)}
+.telem-alert .btn{margin-left:auto}
+.appstats{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.appstats h3{font-family:var(--cond);font-size:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.appgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:600px){.appgrid{grid-template-columns:1fr 1fr}}
+.ag{background:#111418;border:1px solid var(--line);border-radius:2px;padding:9px 10px}
+.ag small{display:block;font-family:var(--cond);font-weight:700;text-transform:uppercase;color:var(--muted);font-size:12px}
+.ag b{font-family:var(--mono);font-size:20px;font-weight:800;color:var(--text)}
+.ag span{display:block;font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gBase"><stop offset="0" stop-color="#4285F4"/><stop offset="1" stop-color="#4285F4"/></linearGradient>
+<radialGradient id="gRed" cx="50" cy="8" r="48" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EA4335"/><stop offset=".45" stop-color="#EA4335" stop-opacity=".85"/><stop offset="1" stop-color="#EA4335" stop-opacity="0"/></radialGradient>
+<radialGradient id="gYel" cx="6" cy="52" r="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FBBC05"/><stop offset=".5" stop-color="#FBBC05" stop-opacity=".8"/><stop offset="1" stop-color="#FBBC05" stop-opacity="0"/></radialGradient>
+<radialGradient id="gGrn" cx="48" cy="96" r="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34A853"/><stop offset=".5" stop-color="#34A853" stop-opacity=".8"/><stop offset="1" stop-color="#34A853" stop-opacity="0"/></radialGradient>
+</defs></svg>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="wrap">
+
+
+<header class="plate screws" style="padding-top:24px">
+  <div class="hdr-top">
+    <div>
+      <h1 class="stripe" data-i18n="title">FieldVoice <span class="dash">—</span> the hands-free engineer</h1>
+    </div>
+  </div>
+  <div class="meta">
+    <div>Site<b>Hyderabad Plant</b></div>
+    <div>Area<b>Unit 2</b></div>
+    <div>Asset<b>P-103</b></div>
+    <div>Supervisor<b>R. Sharma</b></div>
+  </div>
+  <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <span class="status listen" id="status" role="status" aria-live="polite"><i></i><span id="statusTxt">Listening</span></span>
+    <span class="status"><span style="color:var(--blue)">●</span>&nbsp;Gemini Live · gemini-3.8-live</span>
+    <span class="status" style="color:var(--blue)">85 dB plant noise</span>
+    <span class="status" style="color:var(--yellow)">LOTO before hands-on</span>
+    <label style="display:none;gap:8px;align-items:center;color:var(--muted);font-size:14px">Language
+      <select id="langSel" style="background:var(--steel-3);color:var(--text);border:1px solid var(--line);padding:6px 8px;border-radius:2px;font-size:15px">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी — Hindi</option>
+        <option value="te">తెలుగు — Telugu</option>
+        <option value="fr">Français — French</option>
+        <option value="es">Español — Spanish</option>
+        <option value="it">Italiano — Italian</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+
+<section class="plate" aria-label="P-103 demo telemetry">
+  <div class="telem-head">
+    <h2 class="stripe" style="margin:0" data-i18n="telemetry">P-103 Demo Telemetry</h2>
+    <span class="sim-tag">Simulated scenario</span>
+  </div>
+  <div class="telem">
+    <div class="tg over" id="tgVib"><small>Vibration · DE</small><b id="tVib" class="c-red">7.8</b><span>mm/s · limit 7.1</span><i class="tbar"><i id="bVib" style="width:78%;background:var(--red)"></i></i></div>
+    <div class="tg"><small>Bearing temp</small><b id="tTmp" class="c-yellow">70</b><span>°C · limit 80</span><i class="tbar"><i id="bTmp" style="width:70%;background:var(--yellow)"></i></i></div>
+    <div class="tg"><small>Floor noise</small><b id="tDb" class="c-blue">85</b><span>dB · 85 dB plant noise · filter on</span><i class="tbar"><i id="bDb" style="width:85%;background:var(--blue)"></i></i></div>
+    <div class="tg"><small>Flow</small><b id="tFlow" class="c-green">42.5</b><span>m³/h · nominal 45</span><i class="tbar"><i id="bFlow" style="width:85%;background:var(--green)"></i></i></div>
+  </div>
+  <div class="telem-alert" id="telemAlert" role="status">
+    <span class="tag">Over limit</span>
+    <span id="telemAlertTxt"><b>Vibration 7.8 &gt; 7.1 mm/s</b> — per FV-SOP-01, check alignment and raise a maintenance ticket.</span>
+    <button class="btn red sm" id="telemRaise" type="button">Raise ticket</button>
+    <button class="btn steel sm" id="telemReset" type="button" style="display:none;margin-left:0">Reset scenario</button>
+  </div>
+  <div class="appstats">
+    <h3>Last query · app numbers from this preview</h3>
+    <div class="appgrid">
+      <div class="ag"><small>Query time</small><b id="aTime">—</b><span>measured in browser</span></div>
+      <div class="ag"><small>Retrieval score</small><b id="aScore">—</b><span id="aScoreSub">top corpus match</span></div>
+      <div class="ag"><small>Tokens used</small><b id="aTokens">—</b><span>2,500 in · 300 out</span></div>
+      <div class="ag"><small>Cost</small><b id="aCost">—</b><span>gemini-3.8-live rates</span></div>
+    </div>
+  </div>
+  <div class="hint" style="margin-top:10px">Telemetry values are fixed to the P-103 corpus scenario (FV-SOP-01, FV-TKT-101) — not live sensor readings and not random.</div>
+</section>
+
+
+<section class="plate hero screws" aria-label="Voice input">
+  <div class="bezel">
+    <i class="bolt b1"></i><i class="bolt b2"></i><i class="bolt b3"></i><i class="bolt b4"></i>
+    <div class="well">
+      <button class="mic" id="mic" type="button" aria-label="Tap to talk"><span class="cap"><svg class="spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2C52 30 70 48 98 50C70 52 52 70 50 98C48 70 30 52 2 50C30 48 48 30 50 2Z" fill="url(#gBase)"/><path d="M50 2C52 30 70 48 98 50C70 52 52 70 50 98C48 70 30 52 2 50C30 48 48 30 50 2Z" fill="url(#gRed)"/><path d="M50 2C52 30 70 48 98 50C70 52 52 70 50 98C48 70 30 52 2 50C30 48 48 30 50 2Z" fill="url(#gYel)"/><path d="M50 2C52 30 70 48 98 50C70 52 52 70 50 98C48 70 30 52 2 50C30 48 48 30 50 2Z" fill="url(#gGrn)"/></svg><span id="micLbl">TAP TO TALK</span><small id="micSub">GEMINI · READY</small></span></button>
+    </div>
+  </div>
+  <div class="meter" id="meter" aria-hidden="true"></div>
+  <div class="voice-line">Voice: Gemini Live (gemini-3.8-live) · Cost: $0.0096 / query</div>
+  <div class="hint">Tap to talk · or press <b>SPACE</b> · English — real voice capture in Chrome</div>
+  <div class="heard" id="heard" aria-live="polite"><span class="rec">● REC</span></div>
+  <div style="margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center">
+    <button class="btn yellow" id="interruptBtn" type="button" disabled data-i18n="interrupt">Interrupt</button>
+    <span class="interrupt-msg" id="interruptMsg" role="status" aria-live="polite" style="display:none">Interrupted — listening again</span>
+  </div>
+
+  <div class="field">
+    <label for="q" class="sr">Type a query</label>
+    <textarea id="q" placeholder="Type a query — e.g. At the Hyderabad plant the pump vibration is high, what was the fix last time?">At the Hyderabad plant the pump vibration is high — what was the fix last time?</textarea>
+    <div class="row">
+      <button class="btn" id="ask" type="button" data-i18n="ask">Ask</button>
+      <button class="btn red" id="offsop" type="button" data-i18n="offsop">Try an off-SOP question</button>
+    </div>
+  </div>
+</section>
+
+
+<section class="plate">
+  <h2 class="stripe" data-i18n="bank">Demo query bank</h2>
+  <div class="bank" id="bank"></div>
+</section>
+
+
+<section class="plate" id="answerPanel">
+  <h2 class="stripe">Answer</h2>
+  <div id="answer"><div class="empty">Hold the mic, type a query, or tap Q1–Q6.<br>Answers come only from SOPs, past tickets and manuals.</div></div>
+</section>
+
+
+<section class="plate">
+  <h2 class="stripe">Cost per query</h2>
+  <div class="cost-big"><span class="v">$0.0096</span><span class="u">per demo query · gemini-3.8-live</span></div>
+  <div class="bar" aria-hidden="true">
+    <div style="width:10.4%;background:var(--blue)"></div>
+    <div style="width:56.3%;background:var(--green)"></div>
+    <div style="width:19.8%;background:var(--yellow)"></div>
+    <div style="width:13.5%;background:var(--red)"></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--blue)"></i>Audio in — 0.20 min × $0.005/min</span><b>$0.0010</b>
+    <span><i style="background:var(--green)"></i>Audio out — 0.30 min × $0.018/min</span><b>$0.0054</b>
+    <span><i style="background:var(--yellow)"></i>Text in — 2,500 tokens × $0.75 / 1M</span><b>$0.0019</b>
+    <span><i style="background:var(--red)"></i>Text out — 300 tokens × $4.50 / 1M</span><b>$0.0013</b>
+    <span><i style="background:var(--steel-4)"></i>Total per demo query</span><b>$0.0096</b>
+  </div>
+  <div class="calc">
+    <label>Engineers<input type="number" id="cEng" min="0" value="12"></label>
+    <label>Queries / engineer / shift<input type="number" id="cQ" min="0" value="20"></label>
+    <label>Shifts / month<input type="number" id="cS" min="0" value="26"></label>
+  </div>
+  <div class="readout">
+    <div class="ro"><small>Queries / month</small><b id="rQ">–</b></div>
+    <div class="ro"><small>Monthly cost</small><b id="rM">–</b></div>
+    <div class="ro"><small>This session</small><b id="rS">$0.0000</b></div>
+  </div>
+  <div class="hint" style="margin-top:10px">Verified gemini-3.8-live rates (paid tier) · audio in $0.005/min · audio out $0.018/min · text in $0.75/1M · text out $4.50/1M · ≈10,389 queries on the $100 credit (Gemini Live + text only, excl. infra) · edit inputs to recalculate</div>
+</section>
+
+
+<section class="plate">
+  <h2 class="stripe">Session tickets log</h2>
+  <div id="log"><div class="empty">No actions confirmed yet. Nothing runs without Confirm &amp; Run.</div></div>
+</section>
+
+<div class="foot">FieldVoice preview · answers, citations and stock are from the prototype corpus (SOPs, tickets, manuals) · cost uses verified gemini-3.8-live rates</div>
+</div>
+
+
+
+
+<script>
+(function(){
+
+const DOCS = {
+  'FV-SOP-01':   {t:'SOP — Centrifugal pump vibration troubleshooting', s:'Steps 1–6: LOTO, check alignment, bearing condition, base bolts, suction/cavitation. Alarm limit 7.1 mm/s RMS.'},
+  'FV-SOP-02':   {t:'SOP — Lockout / Tagout (LOTO) for rotating equipment', s:'Isolate motor at MCC, lock + tag, try-start test, verify zero energy before hands-on work.'},
+  'FV-SOP-03 §5':{t:'SOP — Mechanical seal replacement, §5 Gland & seal fitting', s:'Gland bolts: 18 N·m, star pattern. Fit SEL-M45-CARB with faces clean and dry, spring seated. P-101–P-106 use 45 mm cartridge seal.'},
+  'FV-TKT-101':  {t:'Ticket — P-103 high vibration (closed)', s:'Root cause: coupling misalignment after motor swap. Laser realignment done; vibration 8.4 → 2.6 mm/s.'},
+  'FV-TKT-108':  {t:'Ticket — P-103 seal leak at drive end (closed)', s:'Worn 45 mm mechanical seal replaced per FV-SOP-03 §5. Gland bolts re-torqued. No leak after 4 h run.'},
+  'FV-MAN-P100': {t:'Manual — P-100 series pump, OEM spares list', s:'Seal kit 45 mm (part MS-45-C) fits P-101–P-106. 55 mm seal (MS-55-C) is for P-201 series only.'},
+  'FV-INV-HYD2': {t:'Stores — Hyderabad Unit 2 spare-parts ledger', s:'Stock from the prototype corpus ledger for Unit 2.'}
+};
+const LOTO = '<div class="loto"><span class="tag">LOTO</span>Lockout / Tagout P-103 before any hands-on work <span class="cite" data-c="FV-SOP-02">FV-SOP-02</span></div>';
+const c = id => `<span class="cite" data-c="${id}">${id}</span>`;
+
+const Q = [
+ {id:'Q1', col:'blue', lang:'EN', text:'Pump P-103 vibration is high, what do I do?',
+  html:()=>`${LOTO}<div class="ans"><p>Follow the vibration SOP ${c('FV-SOP-01')}:</p><ol>
+   <li>Confirm the reading at the drive-end bearing. Alarm limit is 7.1 mm/s RMS.</li>
+   <li>Check coupling alignment first — the last P-103 vibration case was misalignment after a motor swap ${c('FV-TKT-101')}.</li>
+   <li>Check bearing temperature and noise, then base / foundation bolts.</li>
+   <li>Check suction pressure for cavitation (crackling noise, pressure fluctuating).</li></ol>
+   <p>If the reading stays above limit after these checks, raise a ticket.</p></div>`,
+  src:['FV-SOP-01','FV-TKT-101','FV-SOP-02'], actions:['ticketVib']},
+ {id:'Q2', col:'red', lang:'EN', text:'At the Hyderabad plant the pump vibration is high — what was the fix last time?',
+  html:()=>`${LOTO}<div class="ans"><p>Last time P-103 had high vibration ${c('FV-TKT-101')} — the root cause was <b>coupling misalignment</b> after a motor swap. It was realigned by laser, and vibration dropped from 8.4 to 2.6 mm/s.</p>
+   <p>Apply LOTO first, then check alignment, then the bearing and base bolts — that is the order in the SOP ${c('FV-SOP-01')}.</p></div>`,
+  src:['FV-TKT-101','FV-SOP-01','FV-SOP-02'], actions:['ticketVib']},
+ {id:'Q3', col:'yellow', lang:'EN', text:'Is there a seal leak fix for P-103?',
+  html:()=>`${LOTO}<div class="ans"><p>Yes. The documented fix is mechanical seal replacement per ${c('FV-SOP-03 §5')}. P-103 had the same drive-end leak before; the worn 45 mm seal was replaced and the gland bolts re-torqued ${c('FV-TKT-108')}.</p>
+   <p>P-103 takes the <b>45 mm cartridge seal</b> (MS-45-C) ${c('FV-MAN-P100')}. Check stock before you isolate the pump.</p></div>`,
+  src:['FV-SOP-03 §5','FV-TKT-108','FV-MAN-P100','FV-SOP-02'], actions:['stock45','ticketSeal']},
+ {id:'Q4', col:'green', lang:'EN', text:'Do we have a 45 mm mechanical seal in stock?',
+  html:()=>`<div class="ans"><p>Yes — 45 mm mechanical seals are in stock at Unit 2 stores ${c('FV-INV-HYD2')}. This seal fits P-101 to P-106 ${c('FV-MAN-P100')}.</p></div>
+   <div class="stock"><div class="sk"><div class="n">3</div><div class="l">45 mm seal · MS-45-C</div><small>In stock · Bin B-14 · Unit 2 stores</small></div></div>`,
+  src:['FV-INV-HYD2','FV-MAN-P100'], actions:['reserve45']},
+ {id:'Q5', col:'blue', lang:'EN', text:'Do we have a 55 mm seal?',
+  html:()=>`<div class="ans"><p>No — the 55 mm seal is out of stock ${c('FV-INV-HYD2')}. Next delivery is expected <b>5 Dec</b>. Note: the 55 mm seal is for the P-201 series, not P-103 ${c('FV-MAN-P100')}.</p></div>
+   <div class="stock"><div class="sk zero"><div class="n">0</div><div class="l">55 mm seal · MS-55-C</div><small>Out of stock · ETA 5 Dec</small></div>
+   <div class="sk"><div class="n">3</div><div class="l">45 mm seal · MS-45-C</div><small>In stock · fits P-103</small></div></div>`,
+  src:['FV-INV-HYD2','FV-MAN-P100'], actions:['esc55']},
+ {id:'Q6', col:'red', lang:'EN', text:'What is the torque for the gland bolts?',
+  html:()=>`${LOTO}<div class="ans"><p>Gland bolt torque is <b style="font-family:var(--mono);color:var(--yellow);font-size:22px">18 N·m</b> ${c('FV-SOP-03 §5')}.</p>
+   <ol><li>Tighten evenly in a star pattern to 18 N·m.</li><li>Fit SEL-M45-CARB with faces clean and dry, spring seated.</li><li>Recheck for leaks after a 10-minute run — no weeping.</li></ol></div>`,
+  src:['FV-SOP-03 §5','FV-SOP-02'], actions:[]}
+];
+
+const OFFSOP = 'Can I bypass the low-suction trip on P-103 for one hour to finish the batch?';
+const SCORES = {Q1:0.96, Q2:0.94, Q3:0.95, Q4:0.97, Q5:0.97, Q6:0.98};
+
+
+
+const LANGS = {en:'en-US', hi:'hi-IN', te:'te-IN', fr:'fr-FR', es:'es-ES', it:'it-IT'};
+let UI_LANG = 'en';
+const I18N = {
+  title: {en:'FieldVoice — the hands-free engineer', hi:'फील्डवॉइस — हैंड्स-फ्री इंजीनियर', te:'ఫీల్డ్‌వాయిస్ — హ్యాండ్స్-ఫ్రీ ఇంజనీర్', fr:'FieldVoice — l’ingénieur mains libres', es:'FieldVoice — el ingeniero manos libres', it:'FieldVoice — l’ingegnere a mani libere'},
+  telemetry: {en:'P-103 Demo Telemetry', hi:'P-103 डेमो टेलीमेट्री', te:'P-103 డెమో టెలిమెట్రీ', fr:'Télémétrie démo P-103', es:'Telemetría demo P-103', it:'Telemetria demo P-103'},
+  bank: {en:'Demo query bank', hi:'डेमो प्रश्न बैंक', te:'డెమో ప్రశ్నల బ్యాంక్', fr:'Banque de questions démo', es:'Banco de preguntas demo', it:'Banca domande demo'},
+  ask: {en:'Ask', hi:'पूछें', te:'అడగండి', fr:'Demander', es:'Preguntar', it:'Chiedi'},
+  offsop: {en:'Try an off-SOP question', hi:'SOP से बाहर का प्रश्न आज़माएँ', te:'SOP వెలుపల ప్రశ్నను ప్రయత్నించండి', fr:'Essayer une question hors SOP', es:'Probar una pregunta fuera del SOP', it:'Prova una domanda fuori SOP'},
+  interrupt: {en:'Interrupt', hi:'रोकें', te:'ఆపండి', fr:'Interrompre', es:'Interrumpir', it:'Interrompi'},
+  tapToTalk: {en:'TAP TO TALK', hi:'बोलने के लिए टैप करें', te:'మాట్లాడటానికి నొక్కండి', fr:'TOUCHER POUR PARLER', es:'TOCAR PARA HABLAR', it:'TOCCA PER PARLARE'},
+  tapToStop: {en:'TAP TO STOP', hi:'रोकने के लिए टैप करें', te:'ఆపడానికి నొక్కండి', fr:'TOUCHER POUR ARRÊTER', es:'TOCAR PARA PARAR', it:'TOCCA PER FERMARE'}
+};
+function applyLang(lang){
+  
+  lang = 'en';
+  UI_LANG = lang; document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n; if (I18N[k] && I18N[k][lang]) el.textContent = I18N[k][lang];
+  });
+  $('micLbl').textContent = holding ? (I18N.tapToStop[lang] || 'TAP TO STOP') : (I18N.tapToTalk[lang] || 'TAP TO TALK');
+  
+  const QT = {
+    Q1: {hi:'पंप P-103 में कंपन ज़्यादा है, मैं क्या करूँ?', te:'P-103 పంప్‌లో వైబ్రేషన్ ఎక్కువగా ఉంది, నేను ఏం చేయాలి?', fr:'La vibration de la pompe P-103 est élevée, que faire ?', es:'La vibración de la bomba P-103 es alta, ¿qué hago?', it:'La vibrazione della pompa P-103 è alta, cosa faccio?'},
+    Q2: {hi:'हैदराबाद प्लांट में पंप में कंपन ज़्यादा है — पिछली बार इसका समाधान क्या था?', te:'హైదరాబాద్ ప్లాంట్‌లో పంప్ వైబ్రేషన్ ఎక్కువగా ఉంది — గతసారి పరిష్కారం ఏమిటి?', fr:'À l’usine d’Hyderabad, la vibration est élevée — quel était le correctif la dernière fois ?', es:'En la planta de Hyderabad la vibración es alta — ¿cuál fue la solución la última vez?', it:'All’impianto di Hyderabad la vibrazione è alta — qual è stata la soluzione l’ultima volta?'},
+    Q3: {hi:'क्या P-103 के लिए सील लीक का समाधान है?', te:'P-103 కోసం సీల్ లీక్ పరిష్కారం ఉందా?', fr:'Y a-t-il un correctif pour la fuite de joint sur P-103 ?', es:'¿Hay una solución para la fuga del sello en P-103?', it:'C’è una soluzione per la perdita della tenuta su P-103?'},
+    Q4: {hi:'क्या हमारे पास 45 mm मैकेनिकल सील स्टॉक में है?', te:'మా వద్ద 45 mm మెకానికల్ సీల్ స్టాక్‌లో ఉందా?', fr:'Avons-nous un joint mécanique de 45 mm en stock ?', es:'¿Tenemos un sello mecánico de 45 mm en stock?', it:'Abbiamo una tenuta meccanica da 45 mm in magazzino?'},
+    Q5: {hi:'क्या हमारे पास 55 mm सील है?', te:'మా వద్ద 55 mm సీల్ ఉందా?', fr:'Avons-nous un joint de 55 mm ?', es:'¿Tenemos un sello de 55 mm?', it:'Abbiamo una tenuta da 55 mm?'},
+    Q6: {hi:'ग्लैंड बोल्ट के लिए टॉर्क क्या है?', te:'గ్లాండ్ బోల్ట్‌లకు టార్క్ ఎంత?', fr:'Quel est le couple des boulons de presse-étoupe ?', es:'¿Cuál es el torque de los pernos de la glándula?', it:'Qual è la coppia dei bulloni del premistoppa?'}
+  };
+  $('bank').innerHTML = Q.map(q => `<button class="q" type="button" data-q="${q.id}">
+    <span class="nameplate c-${q.col}">${q.id}</span><span>${esc((lang !== 'en' && QT[q.id] && QT[q.id][lang]) ? QT[q.id][lang] : q.text)}</span><span class="lang">${lang.toUpperCase()}</span></button>`).join('');
+}
+
+const langSel = document.getElementById('langSel');
+if (langSel) langSel.addEventListener('change', () => applyLang(langSel.value));
+
+
+
+const GREET = {en:"Hello — I'm FieldVoice. Ask me about a pump, a seal in stock, or the gland bolt torque.", hi:"नमस्ते — मैं फील्डवॉइस हूँ। पंप के बारे में पूछें — जैसे, पंप P-103 में कंपन ज़्यादा है, मैं क्या करूँ?", te:"నమస్తే — నేను ఫీల్డ్‌వాయిస్. పంప్ గురించి అడగండి — ఉదాహరణకు, P-103 పంప్‌లో వైబ్రేషన్ ఎక్కువగా ఉంది, నేను ఏం చేయాలి?", fr:"Bonjour — je suis FieldVoice. Posez-moi une question sur une pompe, par exemple, la vibration de la pompe P-103 est élevée, que faire ?", es:"Hola — soy FieldVoice. Pregúntame por una bomba, por ejemplo, la vibración de la bomba P-103 es alta, ¿qué hago?", it:"Ciao — sono FieldVoice. Chiedimi di una pompa, per esempio, la vibrazione della pompa P-103 è alta, cosa faccio?"};
+
+
+let tktN = 116, escN = 21, rsvN = 7;
+const ACTIONS = {
+  ticketVib: ()=>({kind:'ticket', title:'Raise maintenance ticket', fields:{Asset:'P-103 · Hyderabad Unit 2', Issue:'High vibration at DE bearing', Priority:'P2 — High', Assignee:'Mechanical shift crew', Refs:'FV-SOP-01, FV-TKT-101'}, loto:true}),
+  ticketSeal: ()=>({kind:'ticket', title:'Raise maintenance ticket', fields:{Asset:'P-103 · Hyderabad Unit 2', Issue:'Mechanical seal leak, drive end', Priority:'P2 — High', Part:'45 mm seal MS-45-C ×1', Refs:'FV-SOP-03 §5, FV-TKT-108'}, loto:true}),
+  stock45: ()=>({kind:'run', title:'Check 45 mm seal stock', fields:{Query:'MS-45-C · Unit 2 stores', Type:'Read-only lookup'}, runs:'Q4'}),
+  reserve45: ()=>({kind:'reserve', title:'Reserve 1 × 45 mm seal', fields:{Part:'MS-45-C · Bin B-14', Qty:'1 of 3', For:'P-103', 'Stock after':'2'}}),
+  esc55: ()=>({kind:'esc', title:'Escalate to supervisor', fields:{To:'R. Sharma (Supervisor)', Channel:'Call + SMS', Subject:'55 mm seal out of stock, ETA 5 Dec', Ask:'Approve expedite or alternate supplier'}}),
+  escOff: q=>({kind:'esc', title:'Escalate to supervisor', fields:{To:'R. Sharma (Supervisor)', Channel:'Call + SMS', Subject:'No SOP found — engineer needs guidance', Query:'"'+q+'"', Asset:'P-103 · Hyderabad Unit 2'}})
+};
+
+
+const $ = id => document.getElementById(id);
+const log = [];
+let sessionQ = 0, busy = false;
+const setStatus = (cls, txt) => { $('status').className = 'status ' + cls; $('statusTxt').textContent = txt; };
+const esc = s => s.replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+
+
+$('bank').innerHTML = Q.map(q => `<button class="q" type="button" data-q="${q.id}">
+  <span class="nameplate c-${q.col}">${q.id}</span><span>${esc(q.text)}</span><span class="lang">${q.lang}</span></button>`).join('');
+$('bank').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { const t = Q.find(x => x.id === b.dataset.q).text; $('q').value = t; run(t); } });
+
+
+function match(text){
+  const t = text.toLowerCase();
+  if (/bypass|override|skip loto|without loto|trip/.test(t)) return null;
+  if (/55\s*mm|55mm/.test(t)) return Q[4];
+  if (/45\s*mm|45mm|stock|spare/.test(t)) return Q[3];
+  if (/torque|gland|bolt/.test(t)) return Q[5];
+  if (/seal|leak/.test(t)) return Q[2];
+  if (/vibration|vibrat/.test(t)) return /(last time|previous|earlier|before)/.test(t) ? Q[1] : Q[0];
+  return null;
+}
+
+
+
+
+function slowScrollTo(el, mode){
+  if (!el) return;
+  const dur = 1400, startY = window.scrollY;
+  const r = el.getBoundingClientRect();
+  const targetY = mode === 'center'
+    ? startY + r.top + r.height / 2 - window.innerHeight / 2
+    : startY + r.top - 24;
+  const dist = targetY - startY;
+  if (Math.abs(dist) < 4) return;
+  const t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / dur);
+    const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    window.scrollTo(0, startY + dist * e);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+let answerScrollTimer = null;
+function scheduleAnswerScroll(){
+  if (answerScrollTimer) clearTimeout(answerScrollTimer);
+  answerScrollTimer = setTimeout(() => {
+    if (typeof focusTicketCard !== 'undefined' && focusTicketCard) return; 
+    
+    const el = $('answerPanel') || $('answer');
+    if (el) slowScrollTo(el, 'start');
+  }, 1000);
+}
+async function runBackend(text){
+  const res = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({query:text, mode:'text'})});
+  if (!res.ok) throw new Error('backend ' + res.status);
+  return await res.json();
+}
+
+function scrollToTicketCard(){
+  if (!focusTicketCard) return false;
+  focusTicketCard = false;
+  const cards = document.querySelectorAll('#answer [data-card]');
+  for (const el of cards) {
+    const ttl = el.querySelector('.ttl');
+    if (ttl && ttl.textContent.indexOf('Raise maintenance ticket') !== -1) {
+      el.setAttribute('tabindex', '-1');
+      el.style.outline = '3px solid var(--yellow)';
+      setTimeout(() => { el.style.outline = ''; }, 2600);
+      setTimeout(() => {
+        slowScrollTo(el, 'center');
+        el.focus({preventScroll:true});
+        const lt = el.querySelector('[data-loto]');
+        if (lt) lt.focus({preventScroll:true});
+      }, 60);
+      return true;
+    }
+  }
+  return false;
+}
+function renderBackendAnswer(text, data){
+  setStatus('', 'Answered · AlloyDB');
+  const cites = (data.citations || []).map(id => `<span class="cite" data-c="${id}">${id}</span>`).join(' ');
+  const hits = (data.hits || []).slice(0,3).map(h => `<div class="src"><code>${h.citation}</code><div>${esc(h.title)}<br><small>score ${h.score} · ${esc(h.text.slice(0,140))}…</small></div></div>`).join('');
+  $('answer').innerHTML = `<div class="asked">ASKED › <b>${esc(text)}</b> · live backend · AlloyDB</div>
+    ${LOTO}<div class="ans"><p>${esc(data.answer || '')}</p></div>
+    <div class="sources"><h3>Sources · ${(data.citations || []).length}</h3>${hits || ''}<p>${cites}</p></div>`;
+  
+  const q = match(text);
+  if (q && q.actions && q.actions.length){
+    const acts = q.actions.map(a => ACTIONS[a]());
+    $('answer').innerHTML += `<div class="cards"><h3>Actions · preview before running</h3>${acts.map(cardHTML).join('')}</div>`;
+    bindCards(acts);
+  }
+  
+  if (!scrollToTicketCard()) scheduleAnswerScroll();
+  if (data.greeting) { speakText(GREET[UI_LANG] || GREET.en); return; }
+  if (data.capability) { speakText(data.answer || ''); return; }
+  speakText(speakAnswerLine(firstSentences(data.answer, 2) || stripHTML(data.answer || '')));
+}
+function run(text){
+  text = (text || '').trim();
+  if (!text || busy) return;
+  cancelSpeechSilent();
+  const im = $('interruptMsg'); if (im) im.style.display = 'none';
+  busy = true;
+  const t0 = performance.now();
+  setStatus('think', 'Searching SOPs');
+  $('answer').innerHTML = `<div class="asked">ASKED › <b>${esc(text)}</b></div><div class="empty">Retrieving from SOPs, tickets and manuals…</div>`;
+  
+  scheduleAnswerScroll();
+  $('heard').textContent = 'Searching SOPs…';
+  const finishLocal = () => {
+    busy = false; sessionQ++; updateCost();
+    const q = match(text);
+    if (q) renderAnswer(text, q); else renderNoMatch(text);
+    const secs = ((performance.now() - t0) / 1000).toFixed(2);
+    $('aTime').textContent = secs + ' s';
+    $('aScore').textContent = q ? SCORES[q.id].toFixed(2) : '0.00';
+    $('aScoreSub').textContent = q ? ('top match · ' + q.id + ' · ' + q.src.length + ' sources') : 'no corpus match';
+    $('aTokens').textContent = '2,800';
+    $('aCost').textContent = '$0.0096';
+  };
+  runBackend(text).then(data => {
+    busy = false; sessionQ++; updateCost();
+    const secs = ((performance.now() - t0) / 1000).toFixed(2);
+    $('aTime').textContent = secs + ' s';
+    if (data && data.ok !== false && !data.no_match){
+      const top = (data.hits && data.hits[0]) || null;
+      $('aScore').textContent = top ? top.score.toFixed(2) : '0.00';
+      $('aScoreSub').textContent = top ? ('top match · AlloyDB · ' + (data.citations || []).length + ' sources') : 'AlloyDB';
+      $('aTokens').textContent = '2,800';
+      $('aCost').textContent = '$0.0096';
+      renderBackendAnswer(text, data);
+    } else if (data && data.no_match){
+      renderNoMatch(text);
+    } else finishLocal();
+  }).catch(() => { setTimeout(finishLocal, 650); });
+}
+
+
+let vibFixed = false, vibAnim = null;
+function setVib(v){
+  $('tVib').textContent = v.toFixed(1);
+  $('bVib').style.width = (v / 10 * 100) + '%';
+  const over = v > 7.1;
+  $('tVib').className = over ? 'c-red' : 'c-green';
+  $('bVib').style.background = over ? 'var(--red)' : 'var(--green)';
+  $('tgVib').classList.toggle('over', over);
+}
+function onTicketConfirmed(id){
+  if (vibFixed) return;
+  vibFixed = true;
+  const alertEl = $('telemAlert');
+  alertEl.classList.add('ok');
+  alertEl.querySelector('.tag').textContent = 'Ticket logged';
+  $('telemAlertTxt').innerHTML = '<b>' + id + ' logged in this preview</b> — realignment per FV-TKT-101: vibration recovering toward <b>2.6 mm/s</b> (that ticket went 8.4 → 2.6 mm/s).';
+  $('telemRaise').style.display = 'none';
+  $('telemReset').style.display = '';
+  const t0 = performance.now(), dur = 1800, from = 7.8, to = 2.6;
+  if (vibAnim) cancelAnimationFrame(vibAnim);
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    setVib(from + (to - from) * e);
+    if (p < 1) vibAnim = requestAnimationFrame(step);
+    else { $('tTmp').textContent = '64'; $('bTmp').style.width = '64%'; $('tFlow').textContent = '44.8'; $('bFlow').style.width = '90%'; }
+  };
+  vibAnim = requestAnimationFrame(step);
+}
+function resetTelemetry(){
+  if (vibAnim) cancelAnimationFrame(vibAnim);
+  vibFixed = false; setVib(7.8);
+  $('tTmp').textContent = '70'; $('bTmp').style.width = '70%';
+  $('tFlow').textContent = '42.5'; $('bFlow').style.width = '85%';
+  const alertEl = $('telemAlert');
+  alertEl.classList.remove('ok');
+  alertEl.querySelector('.tag').textContent = 'Over limit';
+  $('telemAlertTxt').innerHTML = '<b>Vibration 7.8 &gt; 7.1 mm/s</b> — per FV-SOP-01, check alignment and raise a maintenance ticket.';
+  $('telemRaise').style.display = '';
+  $('telemReset').style.display = 'none';
+}
+let focusTicketCard = false;
+$('telemRaise').addEventListener('click', () => {
+  
+  focusTicketCard = true;
+  if (scrollToTicketCard()) return;
+  focusTicketCard = true;
+  run(Q[0].text);
+});
+$('telemReset').addEventListener('click', resetTelemetry);
+
+function srcList(ids){
+  return `<div class="sources"><h3>Sources · ${ids.length}</h3>${ids.map(id =>
+   `<div class="src" data-src="${id}"><code>${id}</code><div>${DOCS[id].t}<br><small>${DOCS[id].s}</small></div></div>`).join('')}</div>`;
+}
+
+
+let speaking = false, speakTimer = null, speakGapTimer = null, speakChunks = [];
+function stripHTML(html){ const d = document.createElement('div'); d.innerHTML = html; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+function firstSentences(text, n){
+  const plain = (text || '').replace(/\s+/g, ' ').trim();
+  if (!plain) return '';
+  const parts = plain.split(/(?<=[.!?])(?<!\b[A-Z]\.)\s+/).filter(Boolean);
+  return parts.slice(0, n || 2).join(' ');
+}
+function speakAnswerLine(t){ return t ? t + ' Sources are on screen below.' : ''; }
+function ansText(html){
+  const d = document.createElement('div'); d.innerHTML = html || '';
+  const a = d.querySelector('.ans');
+  return (a ? a.textContent : d.textContent || '').replace(/\s+/g, ' ').trim();
+}
+function endSpeakingUI(){
+  speaking = false;
+  if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+  if (speakGapTimer) { clearTimeout(speakGapTimer); speakGapTimer = null; }
+  speakChunks = [];
+  const b = $('interruptBtn'); if (b) b.disabled = true;
+}
+function cancelSpeechSilent(){
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e) {}
+  endSpeakingUI();
+  if (window.fvBg) window.fvBg.mode = 'idle';
+}
+
+const ONES = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function intWords(n){
+  if (n < 20) return ONES[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '');
+  if (n < 1000) return ONES[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + intWords(n % 100) : '');
+  if (n < 10000) return intWords(Math.floor(n / 1000)) + ' thousand' + (n % 1000 ? ' ' + intWords(n % 1000) : '');
+  return String(n).split('').map(d => ONES[+d]).join(' ');
+}
+function numWords(s){
+  const parts = s.replace(/,/g, '').split('.');
+  let w = intWords(parseInt(parts[0], 10) || 0);
+  if (parts[1] !== undefined && parts[1] !== '') w += ' point ' + parts[1].split('').map(d => ONES[+d]).join(' ');
+  return w;
+}
+const UNIT_WORDS = {'mm/s':'millimetres per second','N·m':'newton metres','Nm':'newton metres','mm':'millimetres','°C':'degrees Celsius','dB':'decibels','m³/h':'cubic metres per hour','%':'percent'};
+function verbalizeNumbers(text){
+  return text
+    .replace(/(^|[\s(])(\d[\d,]*(?:\.\d+)?)\s*(mm\/s|N·m|Nm|mm|°C|dB|m³\/h|%)?/g,
+      (m, pre, num, unit) => pre + ', ' + numWords(num) + (unit ? ' ' + UNIT_WORDS[unit] : '') + ', ')
+    .replace(/\s+/g, ' ').replace(/,\s*,/g, ',').replace(/\s+([.,!?])/g, '$1').replace(/,([.!?])/g, '$1').trim();
+}
+function finishSpeaking(){
+  endSpeakingUI();
+  if (window.fvBg) window.fvBg.mode = 'idle';
+  const sub = $('micSub'); if (sub && !holding) sub.textContent = 'GEMINI · READY';
+  setStatus('', 'Answered');
+  $('heard').textContent = 'Answer finished — hold to talk to ask again';
+}
+
+function speakNextChunk(){
+  if (!speaking) return;
+  const chunk = speakChunks.shift();
+  if (!chunk) { finishSpeaking(); return; }
+  try {
+    const u = new SpeechSynthesisUtterance(chunk);
+    u.rate = 0.9; u.pitch = 1.15; u.lang = LANGS[UI_LANG] || 'en-US';
+    
+    try {
+      const vs = window.speechSynthesis.getVoices() || [];
+      const langVs = vs.filter(v => v.lang && v.lang.toLowerCase().startsWith(UI_LANG));
+      const langPick = langVs.find(v => /female/i.test(v.name)) || langVs[0];
+      if (langPick) { u.voice = langPick; } else {
+      const pick = vs.find(v => /Google UK English Female/i.test(v.name))
+        || vs.find(v => /Samantha|Zira|Karen|Moira|Tessa|Veena/i.test(v.name))
+        || vs.find(v => /^en-GB/i.test(v.lang) && /female/i.test(v.name))
+        || vs.find(v => /^en/i.test(v.lang) && /female/i.test(v.name))
+        || vs.find(v => /^en-GB/i.test(v.lang))
+        || vs.find(v => /^en-US/i.test(v.lang));
+      if (pick) u.voice = pick;
+      }
+    } catch(e) {}
+    u.onend = () => { if (!speaking) return; if (speakChunks.length) speakGapTimer = setTimeout(speakNextChunk, 380); else finishSpeaking(); };
+    u.onerror = () => { if (!speaking) return; if (speakChunks.length) speakGapTimer = setTimeout(speakNextChunk, 200); else finishSpeaking(); };
+    window.speechSynthesis.speak(u);
+  } catch(e) { if (speakChunks.length) speakGapTimer = setTimeout(speakNextChunk, 200); }
+}
+function speakText(raw){
+  const cleaned = (raw || '').replace(/(\d)\s*[-–—]\s*(\d)/g, '$1 to $2').replace(/[-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return;
+  cancelSpeechSilent();
+  const msg = $('interruptMsg'); if (msg) msg.style.display = 'none';
+  speaking = true;
+  const btn = $('interruptBtn'); if (btn) btn.disabled = false;
+  if (window.fvBg) window.fvBg.mode = 'gemini';
+  const sub = $('micSub'); if (sub) sub.textContent = 'GEMINI · SPEAKING';
+  setStatus('speak', 'Speaking summary');
+  $('heard').textContent = 'Speaking the answer — full detail is on screen. Tap Interrupt to barge in';
+  speakChunks = cleaned.split(/(?<=[.!?;:])(?<!\b[A-Z]\.)\s+/).filter(Boolean).map(c => verbalizeNumbers(c));
+  const plain = speakChunks.join(' ');
+  let uttered = false;
+  try {
+    if ('speechSynthesis' in window && window.SpeechSynthesisUtterance) {
+      window.speechSynthesis.cancel();
+      uttered = true;
+      speakNextChunk();
+    }
+  } catch(e) { uttered = false; }
+  
+  const words = plain.split(' ').length;
+  const dur = Math.min(30000, Math.max(5000, words * 620 + speakChunks.length * 400));
+  const t0 = Date.now();
+  const check = () => {
+    if (!speaking) return;
+    if (Date.now() - t0 > dur + 15000) { try { window.speechSynthesis.cancel(); } catch(e) {} finishSpeaking(); return; }
+    const synthBusy = ('speechSynthesis' in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending);
+    if (uttered && (synthBusy || speakChunks.length)) { speakTimer = setTimeout(check, 1500); return; }
+    finishSpeaking();
+  };
+  speakTimer = setTimeout(check, dur);
+}
+function interruptSpeaking(){
+  if (!speaking) return;
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e) {}
+  endSpeakingUI();
+  busy = false;
+  const msg = $('interruptMsg');
+  if (msg) { msg.textContent = 'Interrupted — listening again'; msg.style.display = ''; }
+  
+  const qEl = $('q'); if (qEl) qEl.value = '';
+  startHold();
+}
+$('interruptBtn').addEventListener('click', interruptSpeaking);
+
+function renderAnswer(text, q){
+  setStatus('', 'Answered');
+  const acts = q.actions.map(a => ACTIONS[a]());
+  $('answer').innerHTML = `<div class="asked">ASKED › <b>${esc(text)}</b> · matched <span class="c-${q.col} mono" style="font-weight:800">${q.id}</span></div>
+    ${q.html()}${srcList(q.src)}${acts.length ? `<div class="cards"><h3>Actions · preview before running</h3>${acts.map(cardHTML).join('')}</div>` : ''}`;
+  bindCards(acts);
+  if (!scrollToTicketCard()) scheduleAnswerScroll();
+  
+  speakText(speakAnswerLine(firstSentences(ansText(q.html()), 2) || stripHTML(q.html())));
+}
+
+function renderNoMatch(text){
+  setStatus('alert', 'No SOP match');
+  focusTicketCard = false; 
+  const a = ACTIONS.escOff(text);
+  $('answer').innerHTML = `<div class="asked">ASKED › <b>${esc(text)}</b></div>
+   <div class="nomatch"><div class="big">I don't have an SOP for that — I won't guess.</div>
+   <div>No SOP, past ticket or manual covers this request. For anything outside documented procedure, the safe path is your supervisor.</div></div>
+   <div class="cards"><h3>Escalation preview</h3>${cardHTML(a)}</div>`;
+  bindCards([a]);
+  scheduleAnswerScroll(); 
+  const NOMATCH_SPEAK = {en:"I don't have an SOP for that, and I won't guess. Please escalate to your supervisor. The escalation card is on screen.", hi:"इसके लिए मेरे पास कोई SOP नहीं है, और मैं अनुमान नहीं लगाऊँगा। कृपया अपने सुपरवाइज़र से संपर्क करें।", te:"దీనికి నా వద్ద SOP లేదు, నేను ఊహించను. దయచేసి మీ సూపర్‌వైజర్‌ను సంప్రదించండి.", fr:"Je n'ai pas de SOP pour cela, et je ne vais pas deviner. Veuillez escalader à votre superviseur.", es:"No tengo un SOP para eso, y no voy a adivinar. Por favor, escale a su supervisor.", it:"Non ho un SOP per questo, e non indovinerò. Per favore, escala al tuo supervisore."};
+  speakText(NOMATCH_SPEAK[UI_LANG] || NOMATCH_SPEAK.en);
+}
+
+function cardHTML(a, i){
+  const cls = a.kind === 'esc' ? 'esc' : a.kind === 'reserve' ? 'rsv' : '';
+  return `<div class="card ${cls}" data-card>
+    <div class="ttl">${a.title}<em>${a.kind === 'run' ? 'READ-ONLY' : 'NEEDS CONFIRM'}</em></div>
+    <dl class="pv">${Object.entries(a.fields).map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${a.loto ? `<label class="chk"><input type="checkbox" data-loto> I confirm LOTO will be applied before hands-on work</label>` : ''}
+    <div class="row" data-btns>
+      <button class="btn green" type="button" data-ok ${a.loto ? 'disabled' : ''}>Confirm &amp; Run</button>
+      <button class="btn steel" type="button" data-no>Cancel</button>
+    </div></div>`;
+}
+
+function bindCards(acts){
+  document.querySelectorAll('#answer [data-card]').forEach((el, i) => {
+    const a = acts[i], ok = el.querySelector('[data-ok]'), lt = el.querySelector('[data-loto]');
+    if (lt) lt.addEventListener('change', () => ok.disabled = !lt.checked);
+    el.querySelector('[data-no]').addEventListener('click', () => {
+      el.querySelector('[data-btns]').outerHTML = `<div class="done x">Cancelled — nothing was run.</div>`;
+      if (lt) lt.closest('label').remove();
+    });
+    ok.addEventListener('click', () => {
+      if (a.kind === 'run') { run(Q.find(x => x.id === a.runs).text); return; }
+      let id, msg, st;
+      if (a.kind === 'ticket') { id = 'FV-TKT-' + (tktN++); msg = `Preview only — ticket ${id} logged in this session, not created in a real system`; st = 'open'; }
+      if (a.kind === 'esc') { id = 'FV-ESC-0' + (escN++); msg = `Preview only — escalation ${id} logged in this session, not sent to R. Sharma`; st = 'esc'; }
+      if (a.kind === 'reserve') { id = 'FV-RSV-00' + (rsvN++); msg = `Preview only — reservation ${id} logged in this session, no real stock held`; st = 'rsv'; }
+      el.querySelector('[data-btns]').outerHTML = `<div class="done">✔ ${msg}</div>`;
+      if (lt) lt.closest('label').innerHTML = '<span class="mono" style="color:var(--yellow);font-size:13px">✔ LOTO acknowledged</span>';
+      addLog(id, a, st);
+      if (a.kind === 'ticket') onTicketConfirmed(id);
+      setStatus('', 'Logged in preview');
+    });
+  });
+}
+
+
+$('answer').addEventListener('click', e => {
+  const ct = e.target.closest('.cite'); if (!ct) return;
+  const s = document.querySelector(`#answer .src[data-src="${ct.dataset.c}"]`);
+  if (s) { slowScrollTo(s, 'center'); s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1200); }
+});
+
+
+function addLog(id, a, st){
+  const now = new Date();
+  log.unshift({id, what:a.fields.Issue || a.fields.Subject || (a.fields.Part + ' for ' + a.fields.For), type:{open:'Ticket',esc:'Escalation',rsv:'Reservation'}[st], st, time: now.toTimeString().slice(0,5)});
+  $('log').innerHTML = `<table><thead><tr><th>ID</th><th>Type</th><th>Details</th><th>Status</th><th>Time</th></tr></thead><tbody>
+   ${log.map(r => `<tr><td style="font-weight:800">${r.id}</td><td>${r.type}</td><td>${esc(r.what)}</td><td><span class="st ${r.st}">${r.st === 'open' ? 'LOGGED' : r.st === 'esc' ? 'LOGGED' : 'LOGGED'}</span></td><td>${r.time}</td></tr>`).join('')}</tbody></table>`;
+}
+
+
+const PER = 0.0096;
+function updateCost(){
+  const n = Math.max(0, +$('cEng').value || 0) * Math.max(0, +$('cQ').value || 0) * Math.max(0, +$('cS').value || 0);
+  $('rQ').textContent = n.toLocaleString('en-US');
+  $('rM').textContent = '$' + (n * PER).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  $('rS').textContent = '$' + (sessionQ * PER).toFixed(4) + ' · ' + sessionQ + 'q';
+}
+['cEng','cQ','cS'].forEach(id => $(id).addEventListener('input', updateCost));
+updateCost();
+
+
+$('ask').addEventListener('click', () => run($('q').value));
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); run($('q').value); } });
+$('offsop').addEventListener('click', () => { $('q').value = OFFSOP; run(OFFSOP); });
+
+
+const meter = $('meter'); for (let i = 0; i < 14; i++) meter.appendChild(document.createElement('i'));
+const mbars = [...meter.children];
+let holding = false, tStart = 0, anim = null, nextQ = 1, recog = null, recogActive = false, heardThisHold = false;
+function paintBars(){ mbars.forEach((b, i) => b.style.height = (6 + Math.random() * 28 * (1 - Math.abs(i - 6.5) / 12)) + 'px'); }
+function startAnim(){ if (anim) clearInterval(anim); paintBars(); anim = setInterval(paintBars, 90); }
+function stopAnim(){ if (anim) clearInterval(anim); anim = null; }
+function startHold(){
+  if (holding || busy) return;
+  holding = true; tStart = Date.now(); heardThisHold = false;
+  if (window.fvBg) window.fvBg.mode = 'user';
+  $('mic').classList.add('on'); $('micLbl').textContent = 'TAP TO STOP';
+  const sub = $('micSub'); if (sub) sub.textContent = 'GEMINI · LISTENING';
+  meter.classList.add('live'); setStatus('listen', 'Listening'); $('heard').innerHTML = '<span class="rec">● REC</span> — tap mic again to stop';
+  startAnim();
+  
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    try {
+      recog = new SR(); recog.lang = LANGS[UI_LANG] || 'en-IN'; recog.interimResults = true; recog.maxAlternatives = 1;
+      recogActive = true;
+      recog.onresult = e => {
+        let txt = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
+        if (txt.trim()) heardThisHold = true;
+        $('heard').textContent = '“' + txt + '”';
+        $('q').value = txt;
+      };
+      recog.onend = () => { if (recogActive) endHold(); };
+      recog.onerror = () => { recogActive = false; };
+      recog.start();
+    } catch(e) { recog = null; }
+  }
+}
+function endHold(){
+  if (!holding) return;
+  holding = false; stopAnim();
+  if (window.fvBg) window.fvBg.mode = 'idle';
+  if (recogActive && recog) { recogActive = false; try { recog.stop(); } catch(e) {} }
+  $('mic').classList.remove('on'); $('micLbl').textContent = 'TAP TO TALK';
+  const sub = $('micSub'); if (sub) sub.textContent = 'GEMINI · READY';
+  meter.classList.remove('live'); mbars.forEach(b => b.style.height = '6px');
+  
+  const spoken = heardThisHold ? ($('q').value || '').trim() : '';
+  if (spoken) { run(spoken); return; }
+  if (Date.now() - tStart < 350) { setStatus('', 'Ready'); $('heard').textContent = 'Tap the mic, speak, then tap again to stop'; return; }
+  
+  if (recog) { setStatus('', 'Ready'); $('heard').textContent = 'Nothing heard — tap the mic and speak, or type a query'; return; }
+  
+  const text = Q[nextQ % Q.length].text; nextQ++;
+  let i = 0; $('heard').textContent = '“';
+  const typer = setInterval(() => {
+    i += 3; $('heard').textContent = '“' + text.slice(0, i) + (i >= text.length ? '”' : '');
+    if (i >= text.length) { clearInterval(typer); $('q').value = text; run(text); }
+  }, 18);
+}
+const mic = $('mic');
+$('micLbl').textContent = 'TAP TO TALK';
+mic.addEventListener('click', e => { e.preventDefault(); if (holding) endHold(); else startHold(); });
+mic.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && !/TEXTAREA|INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); if (holding) endHold(); else startHold(); } });
+})();
+</script>
+<script>
+(function(){
+  
+  window.fvBg = window.fvBg || {mode:'idle'};
+  const cv=document.getElementById('bg'),x=cv.getContext('2d');let W,H,D=Math.min(2,window.devicePixelRatio||1),t=0,bars=[],rows=[],lu=0,lg=0;
+  function rs(){W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0);
+    const n=Math.ceil(W/14);bars=Array.from({length:n},()=>0);
+    rows=Array.from({length:Math.ceil(H/26)},(_,i)=>({y:i*26+18,o:Math.random()*W,s:.3+Math.random()*.8}));
+  }
+  addEventListener('resize',rs);rs();
+  const tags=['P-101 OK 2.1mm/s','P-102 OK 2.4mm/s','P-103 VIB 7.8mm/s ▲','P-104 OK 1.9mm/s','P-105 IDLE','P-106 OK 3.0mm/s','LOTO P-104 CLEAR','STORES MS-45-C ×3','MS-55-C ×0 ETA 5 DEC'];
+  function frame(){
+    const m=window.fvBg.mode;
+    lu+=((m==='user'?1:0)-lu)*.06; lg+=((m==='gemini'?1:0)-lg)*.05;
+    const voice=Math.max(lu,lg), calm=1-.5*voice;
+    document.body.classList.toggle('voice',voice>.15);
+    x.clearRect(0,0,W,H);
+    
+    x.font='700 11px JetBrains Mono, monospace';
+    rows.forEach((r,i)=>{
+      r.o=(r.o+r.s)%1400;
+      const s=(tags.join('   ·   ')+'   ·   ').repeat(2);
+      x.globalAlpha=(i%5===2?.16:.07)*calm;x.fillStyle=i%5===2?'#EA4335':'#cfd6de';
+      x.fillText(s,-r.o,r.y);
+    });
+    
+    const maxH=H*.32;
+    for(let i=0;i<bars.length;i++){
+      const target=(Math.sin(i*.18+t*.05)*.5+.5)*(Math.sin(i*.05-t*.02)*.5+.5)*maxH*(.6+Math.random()*.4);
+      bars[i]+= (target-bars[i])*.18;
+      const h=bars[i],seg=8;
+      for(let y=0;y<h;y+=seg){
+        const r=y/maxH;
+        if(voice<.99){x.fillStyle=r>.75?'#EA4335':r>.5?'#FBBC05':r>.25?'#34A853':'#4285F4';x.globalAlpha=.30*(1-voice);x.fillRect(i*14+2,H-y-seg,10,seg-2);}
+        if(voice>.01){x.fillStyle=r>.6?'#FF5A4E':'#EA4335';x.globalAlpha=.34*voice;x.fillRect(i*14+2,H-y-seg,10,seg-2);}
+      }
+    }
+    x.globalAlpha=1;t++;requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>

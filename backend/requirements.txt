@@ -1,0 +1,9 @@
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2.0
+google-genai>=2.0
+pg8000>=1.30
+sqlalchemy>=2.0
+pgvector>=0.3
+# google-adk is optional; the ADK agent wiring in agent.py is exercised
+# only when it is installed. Vertex AI only — no Gemini Developer API key.
