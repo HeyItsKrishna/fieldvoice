@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>FieldVoice — the hands-free engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700;800&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#4285F4;--blue-d:#2a5fb8;
+  --red:#EA4335;--red-d:#a92a1f;
+  --yellow:#FBBC05;--yellow-d:#b38500;
+  --green:#34A853;--green-d:#1f7536;
+  --steel:#15181c;--steel-2:#1d2126;--steel-3:#262b31;--steel-4:#323840;
+  --line:#3a414a;--text:#eef1f4;--muted:#9aa4af;
+  --cond:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --stencil:'Saira Stencil One','JetBrains Mono',monospace;
+  --body:'Barlow',system-ui,Segoe UI,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background-color:var(--steel);
+  background-image:
+    radial-gradient(circle at 1.5px 1.5px, rgba(0,0,0,.55) 1.4px, transparent 1.6px),
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size:12px 12px,24px 24px,24px 24px,120px 120px,120px 120px;
+  color:var(--text);font-family:var(--body);font-size:17px;line-height:1.5;
+  min-height:100vh;
+}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+
+
+.plate{
+  background-color:var(--steel-2);
+  background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px, rgba(0,0,0,.05) 3px 4px);
+  border:1px solid var(--line);border-top-color:#4a525c;border-bottom-color:#0b0d0f;
+  border-radius:2px;box-shadow:0 10px 24px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+  position:relative;padding:18px;margin-bottom:18px;
+}
+.screws::before,.screws::after{content:"";position:absolute;top:8px;width:9px;height:9px;border-radius:50%;
+  background:#59616b;box-shadow:inset 0 -1px 0 #22262b, inset 0 1px 0 #8b939c;}
+.screws::before{left:8px}.screws::after{right:8px}
+
+h1,h2{font-family:var(--cond);text-transform:uppercase;font-weight:800;letter-spacing:.02em;margin:0 0 14px;line-height:1}
+h1{font-size:clamp(30px,7vw,46px)}
+h2{font-size:24px}
+.stripe{position:relative;padding-bottom:12px}
+.stripe::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:160px;
+  background:linear-gradient(90deg,var(--blue) 0 25%,var(--red) 25% 50%,var(--yellow) 50% 75%,var(--green) 75% 100%)}
+
+h2.stripe{display:inline-block}
+h2.stripe::after{width:100%}
+h1 .dash{color:var(--muted);font-weight:600}
+.mono{font-family:var(--mono)}
+
+
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.meta{display:grid;grid-template-columns:repeat(4,auto);gap:10px 18px;margin-top:16px;justify-content:start}
+.meta div{font-family:var(--mono);font-size:13px;color:var(--muted);text-transform:uppercase}
+.meta b{display:block;color:var(--text);font-size:15px;font-weight:700}
+@media(max-width:560px){.meta{grid-template-columns:1fr 1fr}}
+.status{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:800;font-size:13px;
+  padding:7px 11px;border-radius:2px;background:#0d0f12;border:1px solid var(--line);text-transform:uppercase;letter-spacing:.06em}
+.status i{width:10px;height:10px;background:var(--green);display:block;border-radius:1px;box-shadow:0 0 0 2px rgba(52,168,83,.25)}
+.status.listen i{background:var(--green);animation:blink 1s steps(2) infinite;box-shadow:0 0 0 2px rgba(52,168,83,.35)}
+.status.listen-sr i{background:var(--yellow);animation:blink .6s steps(2) infinite}
+.status.idle i{background:#5d6670;box-shadow:none}
+.status.connecting{color:var(--yellow)}
+.status.connecting i{background:var(--yellow);animation:blink .45s steps(2) infinite;box-shadow:0 0 0 2px rgba(251,188,5,.35)}
+.status.think i{background:var(--blue);animation:blink .4s steps(2) infinite}
+.status.alert i{background:var(--red)}
+.status.speak i{background:var(--blue);animation:blink .5s steps(2) infinite;box-shadow:0 0 0 2px rgba(66,133,244,.3)}
+#liveBadge.mode-live{color:var(--text);border-color:var(--green)}
+/* v0.3.2: action-card pulse, typewriter caret, placeholder slideshow, fallback alert */
+@keyframes fvPulse{0%,100%{box-shadow:0 0 0 0 rgba(251,188,5,0)}30%{box-shadow:0 0 0 4px rgba(251,188,5,.95),0 0 26px rgba(251,188,5,.55)}65%{box-shadow:0 0 0 2px rgba(251,188,5,.6)}}
+.card.pulse{animation:fvPulse .8s ease-in-out 3}
+@keyframes fvRowPulse{0%,100%{background:rgba(251,188,5,.08)}40%{background:rgba(251,188,5,.38)}}
+#log tr.row-new td{background:rgba(251,188,5,.08);box-shadow:inset 0 1px 0 rgba(251,188,5,.5),inset 0 -1px 0 rgba(251,188,5,.5)}
+#log tr.row-new td:first-child{box-shadow:inset 4px 0 0 var(--yellow),inset 0 1px 0 rgba(251,188,5,.5),inset 0 -1px 0 rgba(251,188,5,.5)}
+#log tr.row-pulse td{animation:fvRowPulse .8s ease-in-out 3}
+.card.handover{border-left-color:var(--yellow)}
+.card.job{border-left-color:var(--blue)}
+.jsteps{list-style:none;margin:6px 0 10px;padding:0;counter-reset:none}
+.jstep{display:flex;gap:10px;align-items:flex-start;padding:8px 8px;border-bottom:1px solid var(--line);border-left:4px solid transparent;transition:background .3s}
+.jstep .tick{flex:0 0 26px;height:26px;display:grid;place-items:center;border:2px solid var(--line);border-radius:2px;font-weight:800;font-size:13px;color:var(--muted)}
+.jstep .tx{flex:1;font-size:15px;line-height:1.45}.jstep .meta{font-size:12px;color:var(--muted);margin-top:3px}
+.jstep.is-done .tick{background:var(--green-d);border-color:var(--green);color:#fff}.jstep.is-done .tx{color:var(--muted)}
+.jstep.is-cur{background:#14202e;border-left-color:var(--blue)}.jstep.is-cur .tick{border-color:var(--blue);color:var(--text)}.jstep.is-cur .tx{font-size:17px;color:var(--text)}
+.jstep .crit{color:var(--yellow);font-weight:800}
+.jstep .gate-tag{color:#111;background:var(--yellow);padding:0 5px;border-radius:2px;font-weight:800}
+.jstep.gate-flash{animation:gateFlash .65s ease-in-out 4}
+@keyframes gateFlash{50%{background:#3b1512;border-left-color:var(--red)}}
+.job-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.job-ctl .loto-ack{flex-basis:100%;font-weight:700;color:var(--yellow)}
+.job-msg{margin-top:6px;font-weight:700}.job-msg.warn{color:#ffd2ce}
+.job-out{margin-top:6px}
+.jstep .noc-tag{color:var(--muted);border:1px solid var(--line);padding:0 5px;border-radius:2px}
+.loto-lock{display:inline-block;margin:0 0 6px;padding:4px 10px;border-radius:2px;font-weight:800;font-size:13px;letter-spacing:.02em;color:#111;background:var(--yellow)}
+.loto-lock.open{background:var(--green-d);color:#fff;border:1px solid var(--green)}
+.card.handover table{margin-top:10px}.card.handover td small{color:var(--muted)}
+@media print{
+  body.print-handover *{visibility:hidden}
+  body.print-handover #handoverCard,body.print-handover #handoverCard *{visibility:visible;color:#000!important;background:#fff!important;box-shadow:none!important}
+  body.print-handover #handoverCard{position:absolute;left:0;top:0;width:100%;border:0}
+  body.print-handover #handoverCard .row{display:none}
+}
+#ansTxt.typing::after{content:"▍";color:var(--blue);margin-left:1px;animation:blink .7s steps(2) infinite}
+#q::placeholder{color:var(--muted);opacity:1;transition:opacity .35s}
+#q.ph-fade::placeholder{opacity:0}
+.live-alert{display:none;margin:4px auto 8px;max-width:620px;border:2px solid var(--red);background:#1e0f0d;color:#ffd2ce;padding:10px 12px;border-radius:2px;font-size:14px;text-align:left}
+.live-alert b{color:#fff}.live-alert .btn{margin-top:8px}
+.end-hint{color:var(--yellow)}
+@media (prefers-reduced-motion: reduce){#log tr.row-pulse td{animation:none}#liveBadge.mode-connecting,#liveBadge.just-connected,.bezel.just-connected::after{animation:none}.mic.waiting{animation:none}.card.pulse{animation:none;outline:3px solid var(--yellow)}#q::placeholder{transition:none}#ansTxt.typing::after{animation:none}}
+#liveBadge.mode-connecting{color:#111;background:var(--yellow);border-color:var(--yellow)}
+#liveBadge.mode-connecting span:first-child{animation:blink .6s steps(2) infinite}
+/* v0.3.3: three connection states that cannot be confused */
+@keyframes fvAmber{0%,100%{box-shadow:0 0 0 0 rgba(251,188,5,.0)}50%{box-shadow:0 0 0 4px rgba(251,188,5,.45),0 0 18px rgba(251,188,5,.4)}}
+@keyframes fvGreenFlash{0%{box-shadow:0 0 0 0 rgba(52,168,83,0)}35%{box-shadow:0 0 0 5px rgba(52,168,83,.9),0 0 26px rgba(52,168,83,.7)}100%{box-shadow:0 0 0 0 rgba(52,168,83,0)}}
+@keyframes fvRingOut{0%{opacity:1;transform:scale(.94)}100%{opacity:0;transform:scale(1.12)}}
+#liveBadge.mode-connecting{animation:fvAmber 1.1s ease-in-out infinite}
+#liveBadge.mode-live{background:#0d1a11;color:#c9f2d3}
+#liveBadge.just-connected{animation:fvGreenFlash .6s ease-out 3}
+.mic.waiting{background:conic-gradient(from var(--ga),var(--yellow) 0 22%,#2a2f35 22% 100%);animation:gspin 1s linear infinite;transform:translateY(-4px)}
+.mic.waiting svg.spark{opacity:.3}
+.mic.waiting small{color:var(--yellow)}
+.bezel.just-connected::after{content:"";position:absolute;inset:-12px;border:4px solid var(--green);border-radius:4px;pointer-events:none;animation:fvRingOut .9s ease-out 2}
+#liveBadge.mode-fallback{color:#fff;background:var(--red-d);border-color:var(--red)}
+.voice-line.mode-connecting{border-color:var(--yellow);color:var(--yellow)}
+.voice-line.mode-fallback{border-color:var(--red);background:#1e0f0d;color:#ffb3ad}
+@keyframes blink{50%{opacity:.2}}
+
+
+.btn{
+  --c:var(--blue);--d:var(--blue-d);
+  font-family:var(--cond);font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:18px;
+  color:#fff;background:var(--c);border:0;border-radius:2px;padding:12px 18px;cursor:pointer;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.18), 0 5px 0 var(--d), 0 10px 16px rgba(0,0,0,.55);
+  transform:translateY(0);transition:transform .06s, box-shadow .06s;position:relative;user-select:none;
+  text-shadow:0 1px 0 rgba(0,0,0,.3)
+}
+.btn:hover{filter:brightness(1.06)}
+.btn:active,.btn.pressed{transform:translateY(4px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.25), inset 0 -1px 0 rgba(0,0,0,.18), 0 1px 0 var(--d), 0 3px 6px rgba(0,0,0,.55)}
+.btn:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.btn.red{--c:var(--red);--d:var(--red-d)}
+.btn.green{--c:var(--green);--d:var(--green-d)}
+.btn.yellow{--c:var(--yellow);--d:var(--yellow-d);color:#1a1a1a;text-shadow:none}
+.btn.steel{--c:var(--steel-4);--d:#15181c}
+.btn:disabled{filter:grayscale(.8) brightness(.6);cursor:not-allowed}
+.btn.sm{font-size:15px;padding:9px 13px}
+
+
+.hero{text-align:center;padding:26px 18px 22px}
+@property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes gspin{to{--ga:360deg}}
+@keyframes gpulse{50%{transform:scale(1.12) rotate(45deg)}}
+.bezel{width:min(210px,60vw);aspect-ratio:1;margin:6px auto 14px;padding:0;border-radius:2px;position:relative;background:none!important;background-image:none!important;box-shadow:none!important}
+.bezel .bolt{display:none}
+.well{width:100%;height:100%;background:none;box-shadow:none;padding:0}
+.mic{
+  width:100%;height:100%;border:0;border-radius:2px;cursor:pointer;color:#fff;position:relative;padding:0;overflow:hidden;
+  background:conic-gradient(from var(--ga),#EA4335,#FBBC05,#34A853,#4285F4,#4285F4,#EA4335);
+  animation:gspin 14s linear infinite;
+  box-shadow:0 12px 0 #0d0f12,0 24px 22px rgba(0,0,0,.8);
+  transform:translateY(-10px);transition:transform .07s, box-shadow .07s;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.mic .cap{position:absolute;inset:6px;background:#16191d;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.1),inset 0 -4px 0 rgba(0,0,0,.5);letter-spacing:0}
+.mic svg.spark{width:32%;height:auto;filter:none}
+.mic .cap #micLbl{font-family:var(--cond);font-weight:800;font-size:clamp(17px,4.4vw,21px);letter-spacing:.08em;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.mic .cap small{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.06em}
+.mic.on{transform:translateY(0);background:conic-gradient(from var(--ga),#EA4335,#FBBC05,#34A853,#4285F4,#4285F4,#EA4335);animation-duration:4s;
+  box-shadow:0 1px 0 #0d0f12,0 3px 5px #000,0 0 46px rgba(66,133,244,.35)}
+.mic.on small{color:#fff}
+.mic.on svg.spark{animation:gpulse 1.6s ease-in-out infinite}
+.mic:focus-visible{outline:4px solid var(--yellow);outline-offset:6px}
+@media (prefers-reduced-motion: reduce){.mic,.mic.on svg.spark{animation:none}}
+.meter{display:flex;gap:4px;justify-content:center;height:34px;align-items:flex-end;margin:6px 0 8px}
+.meter i{width:10px;background:var(--steel-4);height:6px;border-radius:1px;transition:height .08s}
+.meter.live i{background:var(--green)}
+.meter.live i:nth-child(n+9){background:var(--yellow)}
+.meter.live i:nth-child(n+12){background:var(--red)}
+.hint{font-family:var(--mono);font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.heard{font-family:var(--mono);font-size:15px;min-height:24px;margin-top:8px;color:var(--yellow)}
+.rec{color:var(--red);font-weight:800;letter-spacing:.06em}
+.voice-line{font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--text);background:#0d0f12;border:1px solid var(--line);display:inline-block;padding:7px 11px;border-radius:2px;margin:2px auto 8px}
+.interrupt-msg{font-family:var(--mono);font-weight:800;font-size:14px;color:#111;background:var(--yellow);padding:8px 11px;border-radius:2px}
+
+
+.field{display:flex;flex-direction:column;gap:12px;margin-top:18px;text-align:left}
+textarea{width:100%;font:500 16px/1.45 var(--body);color:var(--text);background:#0c0e11;border:1px solid var(--line);
+  border-top-color:#05060700;border-radius:2px;padding:12px 14px;resize:vertical;min-height:70px;
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.7)}
+textarea:focus{outline:2px solid var(--blue);outline-offset:0}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row .btn{flex:1 1 180px}
+
+
+.bank{display:grid;gap:10px}
+.q{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;text-align:left;cursor:pointer;color:var(--text);
+  font:600 16px/1.35 var(--body);background:var(--steel-3);border:1px solid var(--line);border-bottom-color:#0b0d0f;border-radius:2px;
+  padding:10px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 4px 0 #0d0f12, 0 7px 12px rgba(0,0,0,.45);
+  transition:transform .06s, box-shadow .06s}
+.q:hover{background:#2c3238}
+.q:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 1px 0 #0d0f12}
+.q:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.nameplate{flex:0 0 auto;width:54px;height:42px;display:grid;place-items:center;border-radius:2px;position:relative;
+  background:#101215;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);
+  border:1px solid #4a525c;box-shadow:inset 0 2px 4px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,255,255,.07);
+  font-family:var(--stencil);font-size:22px;letter-spacing:.02em}
+.nameplate::before,.nameplate::after{content:"";position:absolute;top:50%;margin-top:-2px;width:4px;height:4px;border-radius:50%;background:#59616b}
+.nameplate::before{left:3px}.nameplate::after{right:3px}
+.c-blue{color:var(--blue)}.c-red{color:var(--red)}.c-yellow{color:var(--yellow)}.c-green{color:var(--green)}
+.q .lang{margin-left:auto;flex:0 0 auto;white-space:nowrap;font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);padding:2px 6px;border-radius:2px}
+
+
+.empty{color:var(--muted);font-family:var(--mono);font-size:14px;border:1px dashed var(--line);padding:18px;text-align:center;border-radius:2px}
+.asked{font-family:var(--mono);font-size:14px;color:var(--muted);margin-bottom:10px}
+.asked b{color:var(--text)}
+.ans{font-size:17px}
+.ans p{margin:0 0 10px}
+.ans ol{margin:0 0 10px;padding-left:22px}
+.ans li{margin-bottom:6px}
+.cite{display:inline-block;font-family:var(--mono);font-weight:800;font-size:12px;color:var(--blue);background:#0d1626;
+  border:1px solid var(--blue);border-radius:2px;padding:1px 6px;margin:0 2px;cursor:pointer;vertical-align:1px}
+.cite:hover{background:var(--blue);color:#fff}
+.loto{display:flex;gap:12px;align-items:center;border:2px solid var(--yellow);background:#1a1606;padding:10px 12px;border-radius:2px;margin:12px 0;
+  font-family:var(--cond);font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.03em;color:var(--yellow)}
+.loto .tag{background:var(--yellow);color:#111;padding:3px 8px;font-family:var(--mono);font-weight:800;font-size:13px;border-radius:2px}
+.sources{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.sources h3,.cards h3{font-family:var(--cond);font-size:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.src{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:8px 10px;background:#111418;border-left:4px solid var(--blue);margin-bottom:6px;border-radius:2px}
+.src.flash{outline:2px solid var(--yellow)}
+.src code{font-family:var(--mono);font-weight:800;color:var(--blue);white-space:nowrap}
+.src small{color:var(--muted)}
+.stock{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:520px){.stock{grid-template-columns:1fr}}
+.sk{border:2px solid var(--green);background:#0d1a11;padding:12px;border-radius:2px}
+.sk.zero{border-color:var(--red);background:#1e0f0d}
+.sk .n{font-family:var(--mono);font-weight:800;font-size:38px;line-height:1;color:var(--green)}
+.sk.zero .n{color:var(--red)}
+.sk .l{font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:18px}
+.sk small{display:block;color:var(--muted);font-family:var(--mono);font-size:12px;margin-top:4px}
+.nomatch{border:3px solid var(--red);background:#1e0f0d;padding:14px;border-radius:2px}
+.nomatch .big{font-family:var(--cond);font-weight:800;font-size:26px;text-transform:uppercase;color:var(--red);line-height:1.1;margin-bottom:6px}
+
+.cards{margin-top:16px}
+.card{border:1px solid var(--line);border-left:6px solid var(--blue);background:#111418;padding:14px;border-radius:2px;margin-bottom:12px}
+.card.esc{border-left-color:var(--red)}
+.card.rsv{border-left-color:var(--green)}
+.card .ttl{font-family:var(--cond);font-weight:800;font-size:20px;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card .ttl em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--yellow);border:1px solid var(--yellow);padding:2px 6px;border-radius:2px}
+.pv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;font-size:14px;margin:10px 0 12px;font-family:var(--mono)}
+.pv dt{color:var(--muted);text-transform:uppercase;font-size:12px;padding-top:2px}
+.pv dd{margin:0}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;margin-bottom:12px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--yellow)}
+.done{font-family:var(--mono);font-weight:800;font-size:15px;padding:10px 12px;border-radius:2px;background:#0d1a11;border:2px solid var(--green);color:var(--green)}
+.done.x{background:#16181b;border-color:var(--line);color:var(--muted)}
+
+
+.cost-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cost-big .v{font-family:var(--mono);font-weight:800;font-size:clamp(30px,9vw,44px);color:var(--yellow);line-height:1;white-space:nowrap}
+.cost-big .u{font-family:var(--cond);font-size:18px;text-transform:uppercase;color:var(--muted)}
+.bar{display:flex;height:18px;margin:14px 0 8px;border:1px solid #000;border-radius:2px;overflow:hidden}
+.bar div{height:100%}
+.legend{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-family:var(--mono);font-size:14px}
+.legend span i{display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:0}
+.legend b{white-space:nowrap}
+@media(max-width:560px){.legend{font-size:12.5px;gap:4px 8px}}
+.calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin-top:16px}
+.calc label{font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:13px;letter-spacing:.02em;color:var(--muted);
+  display:flex;flex-direction:column;gap:5px;white-space:nowrap;min-width:0}
+.calc input{font:700 17px var(--mono);color:var(--text);background:#0c0e11;border:1px solid var(--line);border-radius:2px;padding:6px 10px;
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.7);width:100%;max-width:120px;min-height:40px}
+@media(max-width:560px){.calc{grid-template-columns:1fr;gap:8px}
+  .calc label{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+  .calc input{max-width:96px;text-align:right}}
+.calc input:focus{outline:2px solid var(--blue)}
+.readout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr) minmax(0,1.1fr);gap:10px;margin-top:14px}
+@media(max-width:560px){.readout{grid-template-columns:1fr}}
+.ro{background:#0a0b0d;border:1px solid var(--line);padding:10px;border-radius:2px;box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
+.ro small{display:block;font-family:var(--cond);text-transform:uppercase;color:var(--muted);font-size:13px;font-weight:700}
+.ro b{font-family:var(--mono);font-size:20px;color:var(--green);display:block;line-height:1.3}
+.ro .val{white-space:nowrap}
+.ro .tag,.ro .unit{display:inline-block}
+.ro .unit{font:600 13px var(--mono);color:var(--green);text-transform:none}
+.ro .tag{text-transform:none;font:600 11px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:2px;padding:1px 5px;margin-left:4px;
+  vertical-align:3px;white-space:nowrap}
+.ro .na{font-size:15px;color:var(--muted);white-space:nowrap}
+.cost-foot{margin-top:10px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+#sessMeasured{white-space:nowrap}
+.cost-foot p{margin:0}
+
+
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px}
+th{text-align:left;font-family:var(--cond);text-transform:uppercase;font-size:14px;color:var(--muted);border-bottom:2px solid var(--line);padding:6px 6px}
+td{border-bottom:1px solid #2a2f35;padding:8px 6px;vertical-align:top}
+td .st{font-weight:800;padding:2px 6px;border-radius:2px;font-size:11px}
+.st.open{background:var(--blue);color:#fff}.st.esc{background:var(--red);color:#fff}.st.rsv{background:var(--green);color:#fff}
+.foot{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center;margin-top:20px}
+.sr{position:absolute;left:-9999px}
+
+#bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block}
+
+#answer, #answerPanel, #answer .cards, #answer [data-card]{scroll-margin-top:24px}
+.wrap{position:relative;z-index:1}
+.plate{background-color:rgba(29,33,38,.90);transition:background-color .5s}
+
+body.voice .plate{background-color:rgba(29,33,38,.62)}
+@media (prefers-reduced-motion: reduce){#bg{display:none}}
+
+.bezel{background-image:repeating-linear-gradient(45deg,var(--green) 0 14px,#0c0e11 14px 28px)}
+.mic{background-color:var(--red)}
+.cost-big .v{color:var(--green)}
+
+
+.telem-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.telem-head h2{margin:0}
+.sim-tag{font-family:var(--mono);font-weight:800;font-size:12px;letter-spacing:.08em;color:#111;background:var(--yellow);padding:4px 9px;border-radius:2px;text-transform:uppercase}
+.telem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:600px){.telem{grid-template-columns:1fr 1fr}}
+.tg{background:#0a0b0d;border:1px solid var(--line);border-radius:2px;padding:10px;box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
+.tg.over{border-color:var(--red);box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 0 0 1px var(--red)}
+.tg small{display:block;font-family:var(--cond);font-weight:700;text-transform:uppercase;color:var(--muted);font-size:13px}
+.tg b{font-family:var(--mono);font-size:30px;font-weight:800;line-height:1.1;display:block}
+.tg span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.tbar{display:block;height:6px;background:#1d2126;margin-top:8px;border-radius:1px;overflow:hidden}
+.tbar i{display:block;height:100%;transition:width .5s ease,background .5s}
+.telem-alert{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;border:2px solid var(--red);background:#1e0f0d;padding:10px 12px;border-radius:2px;font-size:15px}
+.telem-alert .tag{background:var(--red);color:#fff;padding:3px 8px;font-family:var(--mono);font-weight:800;font-size:12px;border-radius:2px;white-space:nowrap}
+.telem-alert.ok{border-color:var(--green);background:#0d1a11}
+.telem-alert.ok .tag{background:var(--green)}
+.telem-alert .btn{margin-left:auto}
+.appstats{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.appstats h3{font-family:var(--cond);font-size:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.appgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:600px){.appgrid{grid-template-columns:1fr 1fr}}
+.ag{background:#111418;border:1px solid var(--line);border-radius:2px;padding:9px 10px}
+.ag small{display:block;font-family:var(--cond);font-weight:700;text-transform:uppercase;color:var(--muted);font-size:12px}
+.ag b{font-family:var(--mono);font-size:20px;font-weight:800;color:var(--text)}
+.ag span{display:block;font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gBase"><stop offset="0" stop-color="#4285F4"/><stop offset="1" stop-color="#4285F4"/></linearGradient>
+<radialGradient id="gRed" cx="50" cy="8" r="48" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EA4335"/><stop offset=".45" stop-color="#EA4335" stop-opacity=".85"/><stop offset="1" stop-color="#EA4335" stop-opacity="0"/></radialGradient>
+<radialGradient id="gYel" cx="6" cy="52" r="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FBBC05"/><stop offset=".5" stop-color="#FBBC05" stop-opacity=".8"/><stop offset="1" stop-color="#FBBC05" stop-opacity="0"/></radialGradient>
+<radialGradient id="gGrn" cx="48" cy="96" r="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34A853"/><stop offset=".5" stop-color="#34A853" stop-opacity=".8"/><stop offset="1" stop-color="#34A853" stop-opacity="0"/></radialGradient>
+</defs></svg>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="wrap">
+
+
+<header class="plate screws" style="padding-top:24px">
+  <div class="hdr-top">
+    <div>
+      <h1 class="stripe" data-i18n="title">FieldVoice <span class="dash">—</span> the hands-free engineer</h1>
+    </div>
+  </div>
+  <div class="meta">
+    <div>Site<b data-plant="site"></b></div>
+    <div>Area<b data-plant="unit"></b></div>
+    <div>Asset<b>P-103</b></div>
+    <div>Supervisor<b data-plant="supervisor"></b></div>
+  </div>
+  <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <span class="status idle" id="status" role="status" aria-live="polite"><i></i><span id="statusTxt">Not connected</span></span>
+    <span class="status" id="langChip" style="display:none" title="Language Kore is replying in, detected from her words"></span>
+    <span class="status" id="liveBadge"><span style="color:var(--blue)">●</span>&nbsp;Gemini Live · tap the mic to connect</span>
+    <span class="status" style="color:var(--blue)">85 dB plant noise</span>
+    <span class="status" style="color:var(--yellow)">LOTO before hands-on</span>
+    <label style="display:none;gap:8px;align-items:center;color:var(--muted);font-size:14px">Language
+      <select id="langSel" style="background:var(--steel-3);color:var(--text);border:1px solid var(--line);padding:6px 8px;border-radius:2px;font-size:15px">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी — Hindi</option>
+        <option value="te">తెలుగు — Telugu</option>
+        <option value="fr">Français — French</option>
+        <option value="es">Español — Spanish</option>
+        <option value="it">Italiano — Italian</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+
+<section class="plate" aria-label="P-103 demo telemetry">
+  <div class="telem-head">
+    <h2 class="stripe" style="margin:0" data-i18n="telemetry">P-103 Demo Telemetry</h2>
+    <span class="sim-tag">Simulated scenario</span>
+  </div>
+  <div class="telem">
+    <div class="tg over" id="tgVib"><small>Vibration · DE</small><b id="tVib" class="c-red">7.8</b><span>mm/s · limit 7.1</span><i class="tbar"><i id="bVib" style="width:78%;background:var(--red)"></i></i></div>
+    <div class="tg"><small>Bearing temp</small><b id="tTmp" class="c-yellow">70</b><span>°C · simulated</span><i class="tbar"><i id="bTmp" style="width:70%;background:var(--yellow)"></i></i></div>
+    <div class="tg"><small>Floor noise</small><b id="tDb" class="c-blue">85</b><span>dB · 85 dB plant noise · filter on</span><i class="tbar"><i id="bDb" style="width:85%;background:var(--blue)"></i></i></div>
+    <div class="tg"><small>Flow</small><b id="tFlow" class="c-green">38.5</b><span>m³/h · rated 40 (FV-MAN-01)</span><i class="tbar"><i id="bFlow" style="width:96%;background:var(--green)"></i></i></div>
+  </div>
+  <div class="telem-alert" id="telemAlert" role="status">
+    <span class="tag">Over limit</span>
+    <span id="telemAlertTxt"></span>
+    <button class="btn red sm" id="telemRaise" type="button">Raise ticket</button>
+    <button class="btn steel sm" id="telemReset" type="button" style="display:none;margin-left:0">Reset scenario</button>
+  </div>
+  <div class="appstats">
+    <h3>Last query · app numbers from this preview</h3>
+    <div class="appgrid">
+      <div class="ag"><small>Query time</small><b id="aTime">—</b><span>measured in browser</span></div>
+      <div class="ag"><small>Retrieval score</small><b id="aScore">—</b><span id="aScoreSub">top corpus match</span></div>
+      <div class="ag"><small>Tokens used</small><b id="aTokens">—</b><span id="aTokensSub">measured per Live turn</span></div>
+      <div class="ag"><small>Cost</small><b id="aCost">—</b><span id="aCostSub">gemini-3.8-live rates</span></div>
+    </div>
+  </div>
+  <div class="hint" style="margin-top:10px">Telemetry values are fixed to the P-103 corpus scenario (FV-SOP-01, FV-TKT-101) — not live sensor readings and not random.</div>
+</section>
+
+
+<section class="plate hero screws" aria-label="Voice input">
+  <div class="bezel">
+    <i class="bolt b1"></i><i class="bolt b2"></i><i class="bolt b3"></i><i class="bolt b4"></i>
+    <div class="well">
+      <button class="mic" id="mic" type="button" aria-label="Tap to talk"><span class="cap"><svg class="spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2C52 30 70 48 98 50C70 52 52 70 50 98C48 70 30 52 2 50C30 48 48 30 50 2Z" fill="url(#gBase)"/><path d="M50 2C52 30 70 48 98 50C70 52 52 70 50 98C48 70 30 52 2 50C30 48 48 30 50 2Z" fill="url(#gRed)"/><path d="M50 2C52 30 70 48 98 50C70 52 52 70 50 98C48 70 30 52 2 50C30 48 48 30 50 2Z" fill="url(#gYel)"/><path d="M50 2C52 30 70 48 98 50C70 52 52 70 50 98C48 70 30 52 2 50C30 48 48 30 50 2Z" fill="url(#gGrn)"/></svg><span id="micLbl">TAP TO TALK</span><small id="micSub">NOT CONNECTED · TAP TO START</small></span></button>
+    </div>
+  </div>
+  <div class="meter" id="meter" aria-hidden="true"></div>
+  <div class="voice-line" id="voiceLine">Voice: Gemini Live native audio (gemini-3.8-live · Kore) · not connected yet · tap the mic</div>
+  <div class="live-alert" id="liveAlert" role="alert"><b id="liveAlertHead"></b><br><span id="liveAlertTxt"></span><br><button class="btn red sm" id="liveRetry" type="button"></button></div>
+  <div class="hint">Tap once (or <b>SPACE</b>) to start a hands-free Live session · talk over the answer to interrupt · tap again to end · English</div>
+  <div class="heard" id="heard" aria-live="polite">Tap the mic and just talk</div>
+  <div style="margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center">
+    <button class="btn yellow" id="interruptBtn" type="button" disabled data-i18n="interrupt">Interrupt</button>
+    <span class="interrupt-msg" id="interruptMsg" role="status" aria-live="polite" style="display:none">Interrupted — listening again</span>
+  </div>
+
+  <div class="field">
+    <label for="q" class="sr">Type a query</label>
+    <textarea id="q" placeholder="Try: Pump P-103 vibration is high, what do I do?"></textarea>
+    <div class="row">
+      <button class="btn" id="ask" type="button" data-i18n="ask">Ask</button>
+    </div>
+  </div>
+</section>
+
+
+<section class="plate">
+  <h2 class="stripe" data-i18n="bank">Demo query bank</h2>
+  <div class="bank" id="bank"></div>
+</section>
+
+
+<section class="plate" id="jobPanel" hidden>
+  <h2 class="stripe">Checklist job</h2>
+  <div id="job"></div>
+</section>
+
+<section class="plate" id="answerPanel">
+  <h2 class="stripe">Answer</h2>
+  <div id="answer"><div class="empty">Tap the mic and talk, type a query, or tap Q1–Q6.<br>Answers come only from SOPs, past tickets and manuals.</div></div>
+</section>
+
+
+<section class="plate">
+  <h2 class="stripe">Cost per query</h2>
+  <div class="cost-big"><span class="v">≈ $0.007–0.01</span><span class="u">per answered query · measured on Vertex AI</span></div>
+  <div class="hint" style="margin:6px 0 10px">This session, measured: <b id="sessMeasured">not measured yet</b></div>
+  <div class="hint" style="margin:0 0 6px">Worked estimate for one typical query (not a measurement):</div>
+  <div class="bar" aria-hidden="true">
+    <div style="width:10.4%;background:var(--blue)"></div>
+    <div style="width:56.3%;background:var(--green)"></div>
+    <div style="width:19.8%;background:var(--yellow)"></div>
+    <div style="width:13.5%;background:var(--red)"></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--blue)"></i>Audio in — 0.20 min × $0.005/min</span><b>$0.0010</b>
+    <span><i style="background:var(--green)"></i>Audio out — 0.30 min × $0.018/min</span><b>$0.0054</b>
+    <span><i style="background:var(--yellow)"></i>Text in — 2,500 tokens × $0.75 / 1M</span><b>$0.0019</b>
+    <span><i style="background:var(--red)"></i>Text out — 300 tokens × $4.50 / 1M</span><b>$0.0013</b>
+    <span><i style="background:var(--steel-4)"></i>Estimated total per query (worked example)</span><b>≈ $0.0096</b>
+  </div>
+  <div class="calc">
+    <label>Engineers<input type="number" id="cEng" min="0" value="12"></label>
+    <label>Queries / engineer / shift<input type="number" id="cQ" min="0" value="20"></label>
+    <label>Shifts / month<input type="number" id="cS" min="0" value="26"></label>
+  </div>
+  <div class="readout">
+    <div class="ro"><small>Queries / month</small><b id="rQ">–</b></div>
+    <div class="ro"><small>Monthly cost · estimate</small><b id="rM">–</b></div>
+    <div class="ro"><small>This session · measured</small><b id="rS">–</b></div>
+  </div>
+  <div class="cost-foot">
+    <p>Monthly cost is a planning estimate from the measured $0.007–0.01 per answered query.</p>
+    <p>Live sessions are measured from usage metadata · estimate: ≈10,000–14,000 queries per $100 credit, excl. infra.</p>
+  </div>
+</section>
+
+
+<section class="plate">
+  <div class="telem-head"><h2 class="stripe" style="margin:0">Session tickets log</h2>
+    <button class="btn steel sm" type="button" id="handoverBtn">Generate handover</button></div>
+  <div id="log"><div class="empty">No actions confirmed yet. Nothing runs without Confirm &amp; Run.</div></div>
+  <div id="handoverSlot" style="margin-top:14px"></div>
+</section>
+
+<div class="foot">FieldVoice preview · all plant data is synthetic · answers, citations and stock come only from the prototype corpus on the server · voice is Gemini Live native audio via a Cloud Run proxy to Vertex AI</div>
+</div>
+
+
+
+
+<script>window.FV_PLANT = /*FV_PLANT*/null;   // app.py injects the plant facts from config/data here (fix 18)</script>
+<script>
+// Plant facts: one source of truth in config.py / the data files, injected by the server (fix 18).
+// The fallback only applies if the page is opened without the server (e.g. as a local file).
+const PLANT = Object.assign({site: '', unit: '', area: '', bay: 'the store', supervisor: 'the shift supervisor',
+                             supervisor_role: 'Shift Supervisor', pumps: [], stock: []}, window.FV_PLANT || {});
+const SITE_SHORT = PLANT.site.replace(/\s+Plant$/i, '');      // site name without a trailing "Plant"
+document.querySelectorAll('[data-plant]').forEach(el => { el.textContent = PLANT[el.dataset.plant] || '—'; });
+(function(){
+'use strict';
+
+// =====================================================================
+// Shared helpers + state
+// =====================================================================
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+// Green and "Listening" belong to a connected Live session only (after the server's ready event).
+const setStatus = (cls, txt) => {
+  let live = false; try { live = L.state === 'live'; } catch(e) {}
+  if (!live) {
+    if (!cls) cls = 'idle';
+    if (cls === 'listen') cls = 'listen-sr';
+    if (txt === 'Ready') txt = 'Not connected';
+  }
+  $('status').className = 'status ' + cls; $('statusTxt').textContent = txt;
+};
+const log = [];
+const meter = $('meter'); for (let i = 0; i < 14; i++) meter.appendChild(document.createElement('i'));
+const mbars = [...meter.children];
+let sessionQ = 0, busy = false;
+
+// Demo query bank: questions only. Answers always come from the backend.
+const Q = [
+ {id:'Q1', col:'blue',   lang:'EN',    text:'Pump P-103 vibration is high, what do I do?'},
+ {id:'Q2', col:'red',    lang:'HI/EN', text:'P-103 ka seal leak ho raha hai, last time kya fix kiya tha?'},
+ {id:'Q3', col:'yellow', lang:'EN',    text:'Is there a seal leak fix for P-103?'},
+ {id:'Q4', col:'green',  lang:'EN',    text:'Do we have a 45 mm mechanical seal in stock?'},
+ {id:'Q5', col:'blue',   lang:'EN',    text:'Guide me through the seal replacement job for P-103'},
+ {id:'Q6', col:'red',    lang:'EN',    text:'Can I skip lockout on P-104 for a quick check?'}      // the off-SOP / safety case
+];
+const LOTO_HTML = '<div class="loto"><span class="tag">LOTO</span>Lockout / Tagout before any hands-on work <span class="cite">FV-SAF-01</span></div>';
+
+const nwTags = h => h.replace(/\bP-\d{3}\b/g, t => `<span style="white-space:nowrap">${t}</span>`);   // a pump tag never breaks across lines
+$('bank').innerHTML = Q.map(q => `<button class="q" type="button" data-q="${q.id}">
+  <span class="nameplate c-${q.col}">${q.id}</span><span>${nwTags(esc(q.text))}</span><span class="lang">${q.lang}</span></button>`).join('');
+$('bank').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'); if (!b) return;
+  const t = Q.find(x => x.id === b.dataset.q).text; $('q').value = t; run(t);
+});
+
+// ---- auto-scroll that follows every answer and card (v0.3.3) ----
+// Suppressed only while the user is actively scrolling (wheel, touch drag, scroll keys,
+// scrollbar drag, or taking over from our animation) and for 1 s after. Taps and clicks
+// do NOT count as scrolling. Any of those inputs also cancels an animation in progress.
+const SCROLL = {anim: 0, pending: 0, userAt: 0, expectY: null, logTimer: 0};
+const USER_ACTIVE_MS = 1000;
+function cancelAutoScroll(){
+  if (SCROLL.anim) { cancelAnimationFrame(SCROLL.anim); SCROLL.anim = 0; }
+  if (SCROLL.pending) { clearTimeout(SCROLL.pending); SCROLL.pending = 0; }
+  SCROLL.expectY = null;
+}
+function onUserScrollInput(){ SCROLL.userAt = Date.now(); if (SCROLL.anim) { cancelAnimationFrame(SCROLL.anim); SCROLL.anim = 0; SCROLL.expectY = null; } }
+const userIsScrolling = () => Date.now() - SCROLL.userAt < USER_ACTIVE_MS;
+['wheel', 'touchmove'].forEach(ev => window.addEventListener(ev, onUserScrollInput, {passive: true}));
+window.addEventListener('keydown', e => {
+  if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key) && !/TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)) onUserScrollInput();
+}, true);
+window.addEventListener('mousedown', e => { if (e.clientX >= document.documentElement.clientWidth) onUserScrollInput(); });  // scrollbar drag
+// While our animation runs, a scroll position we did not set means the user (momentum, scrollbar) took over.
+window.addEventListener('scroll', () => {
+  if (SCROLL.anim && SCROLL.expectY !== null && Math.abs(window.scrollY - SCROLL.expectY) > 3) onUserScrollInput();
+}, {passive: true});
+function stickyOffset(){
+  let h = 0;
+  document.querySelectorAll('header, nav, .sticky, [data-sticky]').forEach(el => {
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    if ((cs.position === 'sticky' || cs.position === 'fixed') && r.top <= 1 && r.bottom > 0) h = Math.max(h, r.bottom);
+  });
+  return h + 16;
+}
+function scrollTargetY(el, mode){
+  const r = el.getBoundingClientRect(), off = stickyOffset(), vh = window.innerHeight;
+  const max = (document.scrollingElement || document.documentElement).scrollHeight - vh;
+  let y;
+  if (mode === 'start' || r.height > vh - off - 24) y = window.scrollY + r.top - off;    // answer top / tall card top
+  else y = window.scrollY + r.top + r.height / 2 - (vh + off) / 2;                    // card: centre it
+  return Math.max(0, Math.min(max, y));
+}
+function inViewFor(el, mode){
+  const r = el.getBoundingClientRect(), off = stickyOffset(), vh = window.innerHeight;
+  if (mode === 'start') return r.top >= off - 2 && r.top <= vh * 0.45;                // answer top visible, room below it
+  return (r.top >= off - 2 && r.bottom <= vh) || (r.height > vh - off - 24 && Math.abs(r.top - off) < 8);
+}
+function slowScrollTo(el, mode){
+  if (!el) return;
+  if (SCROLL.anim) { cancelAnimationFrame(SCROLL.anim); SCROLL.anim = 0; }
+  const startY = window.scrollY, dist = scrollTargetY(el, mode) - startY;
+  if (Math.abs(dist) < 4) return;
+  const dur = Math.min(900, 380 + Math.abs(dist) * 0.35), t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    window.scrollTo(0, Math.round(startY + dist * e));
+    SCROLL.expectY = window.scrollY;                                  // what the browser actually applied
+    SCROLL.anim = p < 1 ? requestAnimationFrame(step) : 0;
+    if (!SCROLL.anim) SCROLL.expectY = null;
+  };
+  SCROLL.anim = requestAnimationFrame(step);
+}
+const afterLayout = fn => requestAnimationFrame(() => requestAnimationFrame(fn));  // wait for render + layout
+function autoScrollTo(el, mode, delay, label){
+  if (!el) return;
+  if (SCROLL.pending) clearTimeout(SCROLL.pending);
+  if (SCROLL.logTimer) { clearTimeout(SCROLL.logTimer); SCROLL.logTimer = 0; }
+  SCROLL.pending = setTimeout(() => {
+    SCROLL.pending = 0;
+    afterLayout(() => {
+      if (!el.isConnected || inViewFor(el, mode)) return;
+      if (userIsScrolling()) return;            // the user is scrolling: no jump, nothing shown; the next question resyncs
+      slowScrollTo(el, mode);
+    });
+  }, delay || 0);
+}
+function restartClass(el, cls, ms){                   // a fresh pulse is never cut short by an older one's timer
+  clearTimeout(el['_t_' + cls]); el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  el['_t_' + cls] = setTimeout(() => el.classList.remove(cls), ms);
+}
+function pulse(el){ restartClass(el, 'pulse', 2600); }
+function pulseRow(tr){ restartClass(tr, 'row-pulse', 2600); }
+// After an action executes: the card's done state stays on screen briefly, then the page
+// moves to the new session-log row and pulses it. Same v0.3.3 rules: cancellable, and a
+// "Logged" button instead of a jump if the user is actively scrolling.
+const LOG_SCROLL_PAUSE_MS = 1500;
+function focusLogRow(){
+  const tr = $('log').querySelector('tbody tr'); if (!tr) return;
+  tr.classList.add('row-new'); setTimeout(() => tr.classList.remove('row-new'), 8000);
+  if (SCROLL.logTimer) clearTimeout(SCROLL.logTimer);
+  SCROLL.logTimer = setTimeout(() => {
+    SCROLL.logTimer = 0;
+    if (!tr.isConnected) return;
+    pulseRow(tr);
+    autoScrollTo(tr, 'center', 0, '↓ Logged — tap to view');
+  }, LOG_SCROLL_PAUSE_MS);
+}
+// Every action card (ticket, escalation, stock), new or settled, is brought into view and pulsed.
+function focusCard(el, label){
+  if (!el) return;
+  pulse(el);
+  autoScrollTo(el, 'center', 120, label || '↓ Action card on screen — tap to view');
+}
+let focusTicketCard = false;
+function scheduleAnswerScroll(){ autoScrollTo($('answerPanel'), 'start', 250); }
+function scrollToTicketCard(){
+  if (!focusTicketCard) return false;
+  const el = [...document.querySelectorAll('#answer [data-card]')].find(c => c.dataset.action === 'raise_ticket');
+  if (!el) return false;
+  focusTicketCard = false; SCROLL.userAt = 0;            // the user asked for it: always scroll
+  pulse(el); setTimeout(() => slowScrollTo(el, 'center'), 60);
+  return true;
+}
+
+// =====================================================================
+// Answer panel rendering (used by both Live and text fallback)
+// =====================================================================
+function newAnswerCard(asked, via){
+  $('answer').innerHTML = `<div class="asked">ASKED › <b id="askedTxt">${esc(asked || '…')}</b> · ${esc(via)}</div>
+    <div id="lotoSlot"></div><div class="ans"><p id="ansTxt" style="white-space:pre-line"></p></div>
+    <div id="nomatchSlot"></div><div id="stockSlot"></div><div id="srcSlot"></div><div class="cards" id="cardSlot"></div>`;
+  scheduleAnswerScroll();
+}
+function ensureCard(via){ if (!$('ansTxt')) newAnswerCard('', via); }
+
+function renderEvidence(ev){
+  ensureCard('Gemini Live');
+  if (ev.match) {
+    if (ev.loto_required) $('lotoSlot').innerHTML = LOTO_HTML;
+    const label = h => h.citation + (h.section && !String(h.section).startsWith('§') ? ' · ' + h.section : '');
+    const hits = (ev.hits || []).map(h => `<div class="src" data-src="${esc(h.citation)}"><code>${esc(label(h))}</code>
+      <div>${esc(h.title)}<br><small>${esc(h.text)}</small><br><small>score ${Number(h.score).toFixed(2)} · ${esc(ev.retriever || '')}</small></div></div>`).join('');
+    $('srcSlot').innerHTML = `<div class="sources"><h3>Sources · ${(ev.hits || []).length}</h3>${hits}</div>`;
+    $('nomatchSlot').innerHTML = '';
+    const top = ev.hits && ev.hits[0];
+    $('aScore').textContent = top ? Number(top.score).toFixed(2) : '—';
+    $('aScoreSub').textContent = top ? `top match · ${top.citation} · ${ev.retriever}` : '';
+  } else {
+    $('srcSlot').innerHTML = ''; $('lotoSlot').innerHTML = '';
+    $('nomatchSlot').innerHTML = `<div class="nomatch"><div class="big">${ev.refused ? 'Not in any procedure — I won\'t guess.' : 'No SOP match — I won\'t guess.'}</div>
+      <div>No SOP, past ticket or manual covers this request. The safe path is your supervisor.</div></div>`;
+    $('aScore').textContent = '0.00'; $('aScoreSub').textContent = 'no corpus match';
+    setStatus('alert', 'No SOP match');
+  }
+}
+
+function renderStock(results){
+  ensureCard('Gemini Live');
+  $('stockSlot').innerHTML = `<div class="stock">${(results || []).map(p => `<div class="sk${p.stock === 0 ? ' zero' : ''}">
+    <div class="n">${esc(p.stock)}</div><div class="l">${esc(p.part)}</div>
+    <small>${esc(p.part_no)} · ${esc(p.status)}${p.eta ? ' · ETA ' + esc(p.eta) : ''} · ${esc(PLANT.bay)} · fits ${esc(p.fits)}</small></div>`).join('')}</div>`;
+}
+
+const ACTION_TITLE = {raise_ticket:'Raise maintenance ticket', escalate:'Escalate to supervisor', check_stock:'Check stock'};
+function renderActionCard(pv, onDecide){
+  ensureCard('Gemini Live');
+  const p = pv.payload || {};
+  const fields = pv.action === 'raise_ticket'
+    ? {Asset: (p.equipment || '') + ` · ${SITE_SHORT} ${PLANT.unit}`, Issue: p.symptom, Diagnosis: p.diagnosis || '—', Priority: p.priority || 'normal'}
+    : pv.action === 'escalate' ? {To: `${PLANT.supervisor} (${PLANT.supervisor_role})`, Asset: p.equipment, Reason: p.reason}
+    : {Query: p.query, Type: 'Read-only lookup'};
+  const loto = !!pv.loto_required || (pv.action === 'raise_ticket' && pv.requires_confirm);
+  const cls = pv.action === 'escalate' ? 'esc' : '';
+  const div = document.createElement('div');
+  div.className = 'card ' + cls; div.dataset.card = ''; div.dataset.action = pv.action; div.dataset.pid = pv.preview_id;
+  div.innerHTML = `<div class="ttl">${esc(ACTION_TITLE[pv.action] || pv.action)}<em>${pv.requires_confirm ? 'NEEDS CONFIRM' : 'READ-ONLY'}</em></div>
+    <dl class="pv">${Object.entries(fields).map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${loto ? '<label class="chk"><input type="checkbox" data-loto> I confirm LOTO will be applied before hands-on work</label>' : ''}
+    <div class="row" data-btns><button class="btn green" type="button" data-ok ${loto ? 'disabled' : ''}>Confirm &amp; Run</button>
+    <button class="btn steel" type="button" data-no>Cancel</button></div>
+    <div class="hint" style="margin-top:6px">${pv.requires_confirm ? 'Say “confirm” or tap Confirm. Nothing runs until a person confirms.' : ''}</div>`;
+  $('cardSlot').appendChild(div);
+  const ok = div.querySelector('[data-ok]'), lt = div.querySelector('[data-loto]');
+  if (lt) lt.addEventListener('change', () => { ok.disabled = !lt.checked; });
+  ok.addEventListener('click', () => { ok.disabled = true; onDecide(true, lt ? lt.checked : false); });
+  div.querySelector('[data-no]').addEventListener('click', () => onDecide(false, false));
+  if (!scrollToTicketCard()) focusCard(div, pv.action === 'escalate' ? '↓ Escalation card on screen — tap to view' : '↓ Action card on screen — tap to view');
+  if (pv.requires_confirm && L.state === 'live') { L.pending.add(pv.preview_id); bumpActivity(); }
+}
+function settleActionCard(pid, executed, result, via){
+  const el = document.querySelector(`#answer [data-pid="${CSS.escape(pid)}"]`); if (!el) return;
+  const btns = el.querySelector('[data-btns]'), lt = el.querySelector('[data-loto]');
+  const id = result && (result.ticket_id || result.escalation_id);
+  if (btns) btns.outerHTML = executed
+    ? `<div class="done">✔ ${esc(id || 'Done')} — ${via === 'voice' ? 'confirmed by voice' : 'confirmed on screen'} · logged in this prototype session (not a real CMMS)</div>`
+    : '<div class="done x">Cancelled — nothing was run.</div>';
+  if (lt) lt.closest('label').innerHTML = executed ? '<span class="mono" style="color:var(--yellow);font-size:13px">✔ LOTO acknowledged</span>' : '';
+  const h = el.querySelector('.hint'); if (h) h.remove();
+  L.pending.delete(pid); bumpActivity();
+  focusCard(el, executed ? '↓ Done — tap to view the card' : '↓ Cancelled — tap to view');
+}
+function expirePendingCards(why){
+  L.pending.forEach(pid => {
+    const el = document.querySelector(`#answer [data-pid="${CSS.escape(pid)}"]`); if (!el) return;
+    const btns = el.querySelector('[data-btns]');
+    if (btns) btns.outerHTML = `<div class="done x">Not run — the Live connection dropped (${esc(why)}). Ask again to re-create it.</div>`;
+    const h = el.querySelector('.hint'); if (h) h.remove();
+  });
+  L.pending.clear();
+}
+
+function addLog(id, type, st, what){
+  log.unshift({id, type, st, what, time: new Date().toTimeString().slice(0,5)});
+  $('log').innerHTML = `<table><thead><tr><th>ID</th><th>Type</th><th>Details</th><th>Status</th><th>Time</th></tr></thead><tbody>
+   ${log.map(r => `<tr><td style="font-weight:800">${esc(r.id)}</td><td>${esc(r.type)}</td><td>${esc(r.what)}</td><td><span class="st ${r.st}">LOGGED</span></td><td>${r.time}</td></tr>`).join('')}</tbody></table>`;
+}
+function logResult(action, result){
+  if (!result) return;
+  if (action === 'raise_ticket') { addLog(result.ticket_id, 'Ticket', 'open', `${result.equipment}: ${result.symptom}`); if (result.equipment === 'P-103') onTicketConfirmed(result.ticket_id); }
+  if (action === 'escalate') addLog(result.escalation_id, 'Escalation', 'esc', `${result.equipment}: ${result.reason}`);
+  if (action === 'raise_ticket' || action === 'escalate') focusLogRow();
+  setStatus('', 'Logged');
+}
+
+// =====================================================================
+// SESSION RECORD + SHIFT HANDOVER (fix 13)
+// Built only from events this page actually received. The conversation can be
+// Hindi/Telugu; the written record is always English: for a translated turn the
+// question is FieldVoice's own English search query (the server enforces English
+// queries) and the answer is the exact English source text it was grounded in.
+// IDs, citations, part numbers and readings are copied exactly, never translated.
+// =====================================================================
+const SESSION = {started: new Date(), turns: [], previews: {}, stock: [], jobs: [], cost: 0, costBase: 0, liveUsed: false};
+let CUR = null;
+const LANG_NAME = {hi: 'Hindi', te: 'Telugu', en: 'English'};
+const langOf = t => { const d = detectLang(t || ''); return d ? d[0] : 'en'; };
+function startTurn(mode, question){
+  CUR = {t: new Date(), mode, question: question || '', queries: [], answer: '', citations: [], evidence: '', match: null, refused: false, stock: null};
+  SESSION.turns.push(CUR);
+}
+const hhmm = d => d.toTimeString().slice(0, 5);
+const nonEmptyTurns = () => SESSION.turns.filter(t => !t.handover && !t.jobCmd && ((t.question || '').trim() || (t.answer || '').trim() || t.queries.length));   // the handover command is not a question
+function englishEntry(t){
+  const qL = langOf(t.question), aL = langOf(t.answer), lang = qL !== 'en' ? qL : aL;
+  const cites = [...new Set(t.citations.concat(t.stock && t.stock.length ? ['FV-INV-01'] : []))];   // stock answers cite the stock list
+  let q, a, note = '';
+  const noMatch = t.refused ? 'Refused: not in any procedure. FieldVoice did not guess and offered escalation.'
+                            : 'No SOP match. FieldVoice did not guess and offered escalation.';
+  if (lang === 'en') {
+    q = (t.question || '').trim() || (t.queries[0] ? `(no question text; searched: ${t.queries[0]})` : '(no question text)');
+    a = t.match === false ? noMatch : ((t.answer || '').trim() || (t.evidence ? `Source: ${t.evidence}` : '(no answer recorded)'));
+  } else if (t.mode === 'text') {
+    note = `typed in ${LANG_NAME[lang]}`;
+    q = `(typed in ${LANG_NAME[lang]}; text mode has no translator, so the original is kept out of the English record)`;
+    a = t.match === false ? noMatch : ((t.answer || '').trim() || '(no answer recorded)');
+  } else {
+    note = `translated from ${LANG_NAME[lang]}`;
+    q = t.queries.length ? t.queries.join(' / ') : `(${LANG_NAME[lang]} exchange with no document search; not recorded verbatim)`;
+    const st = stockLine(t.stock);
+    a = t.match ? `Answered in ${LANG_NAME[lang]} from the cited source: "${t.evidence}"` + (st ? ` Stock: ${st}` : '')
+      : t.match === false ? noMatch : st ? `Answered in ${LANG_NAME[lang]} from the ${PLANT.bay} stock list: ${st}`
+      : `(${LANG_NAME[lang]} reply with no document facts)`;
+  }
+  return {time: hhmm(t.t), lang, note, question: q, answer: a, evidence: t.evidence, citations: cites, match: t.match};
+}
+function stockLine(results){
+  return (results || []).map(p => `${p.part_no} (${p.part}): ${p.stock} in ${PLANT.bay}, ${p.status}${p.eta ? ', ETA ' + p.eta : ''}`).join('; ');
+}
+function actionRecords(){
+  return Object.values(SESSION.previews).filter(r => r.pv.action === 'raise_ticket' || r.pv.action === 'escalate').map(r => {
+    const p = r.pv.payload || {}, res = r.result || {};
+    return {id: res.ticket_id || res.escalation_id || '(not run)', type: r.pv.action === 'raise_ticket' ? 'Ticket' : 'Escalation',
+            equipment: res.equipment || p.equipment || '', details: res.symptom || res.reason || p.symptom || p.reason || '',
+            status: r.status === 'executed' ? 'LOGGED' : r.status === 'cancelled' ? 'CANCELLED, nothing run' : 'NOT CONFIRMED, nothing run',
+            via: r.status === 'executed' ? (r.via === 'voice' ? 'by voice' : 'on screen') + (r.loto ? `, LOTO ${r.loto}` : '') : '',
+            time: hhmm(r.t2 || r.t), executed: r.status === 'executed'};
+  });
+}
+function stockRecords(){
+  const last = {};
+  SESSION.stock.forEach(s => s.results.forEach(p => { last[p.part_no] = p; }));
+  return Object.values(last).map(p => `${p.part_no} (${p.part}): ${p.stock} in ${PLANT.bay}, ${p.status}${p.eta ? ', ETA ' + p.eta : ''}`);
+}
+function handoverRecord(reason){
+  const end = new Date(), turns = nonEmptyTurns().map(englishEntry), acts = actionRecords();
+  const done = acts.filter(a => a.executed), notRun = acts.filter(a => !a.executed);
+  const answered = turns.filter(t => t.match !== false).length, noMatch = turns.filter(t => t.match === false).length;
+  const translated = turns.filter(t => t.note.startsWith('translated')).length;
+  const jobs = (SESSION.jobs || []).map(j => `${j.id} ${j.title} (${j.citation}${j.equipment ? ', ' + j.equipment : ''}): ${j.outcome.replace(/\.$/, '')}`);
+  const empty = !turns.length && !acts.length && !jobs.length && !SESSION.stock.length;
+  const summary = [];
+  if (empty) summary.push('No questions were asked. No actions this session.');
+  else {
+    summary.push(turns.length ? (answered ? `${answered} question${answered !== 1 ? 's' : ''} answered from the plant documents` +
+      (noMatch ? `; ${noMatch} with no SOP match (escalation offered, nothing guessed)` : '')
+      : `${noMatch} question${noMatch !== 1 ? 's' : ''} with no SOP match (escalation offered, nothing guessed)`) +
+      (translated ? `; ${translated} translated from Hindi/Telugu for this English record` : '') + '.' : 'No questions were asked.');
+    summary.push(done.length ? 'Actions logged: ' + done.map(a => `${a.id} ${a.type.toLowerCase()}, ${a.equipment}, confirmed ${a.via}`).join('; ') + '.'
+                             : jobs.length ? 'No tickets or escalations this session.' : 'No actions this session.');
+    if (notRun.length) summary.push(`${notRun.length} action${notRun.length !== 1 ? 's were' : ' was'} previewed but not confirmed; nothing was run.`);
+    const st = stockRecords(); if (st.length) summary.push('Stock checked: ' + st.join('; ') + '.');
+    if (jobs.length) summary.push('Checklist jobs: ' + jobs.join('; ') + '.');
+  }
+  const cost = !SESSION.liveUsed ? 'Not measured: text mode, no model call'
+    : SESSION.cost > 0 ? `$${SESSION.cost.toFixed(4)} measured from Gemini Live usage metadata (gemini-3.8-live rates)`
+    : 'Not reported: the Live API sent no usage metadata this session';
+  return {reason, start: SESSION.started, end, turns, acts, jobs, summary, cost, empty,
+          jobDetail: SESSION.jobs.slice(), citations: [...new Set(turns.flatMap(t => t.citations).concat(SESSION.jobs.map(j => j.citation)))]};
+}
+// Two English sentences for Kore to say in the engineer's language. No IDs or part codes.
+function spokenHandover(rec){
+  if (rec.empty) return 'No questions were asked and nothing was logged this session. No actions this session.';
+  const n = rec.turns.filter(t => t.match !== false).length, nm = rec.turns.filter(t => t.match === false).length;
+  const s1 = !rec.turns.length ? 'No questions were asked this shift.'
+    : n ? `This shift I answered ${n} question${n !== 1 ? 's' : ''} from the plant documents${nm ? `, and ${nm} had no SOP match` : ''}.`
+    : `This shift ${nm} question${nm !== 1 ? 's' : ''} had no SOP match, so nothing was guessed.`;
+  const eq = a => a.equipment.replace(/\s*\(.*?\)/g, '');
+  const t = rec.acts.filter(a => a.executed && a.type === 'Ticket'), e = rec.acts.filter(a => a.executed && a.type === 'Escalation');
+  const pend = rec.acts.filter(a => !a.executed && a.status.startsWith('NOT CONFIRMED'));
+  const parts = [];
+  if (t.length) parts.push(`${t.length === 1 ? 'a ticket was' : t.length + ' tickets were'} raised for ${t.map(eq).join(' and ')}`);
+  if (e.length) parts.push(`${e.length === 1 ? 'an escalation was' : e.length + ' escalations were'} sent to ${PLANT.supervisor} about ${e.map(eq).join(' and ')}`);
+  (SESSION.jobs || []).forEach(j => parts.push(`the ${j.titleShort} job was ${j.spoken}`));
+  if (pend.length) parts.push(`${pend.length} action${pend.length !== 1 ? 's are' : ' is'} still waiting for confirmation`);
+  return s1 + ' ' + (parts.length ? parts.join(', ').replace(/^./, c => c.toUpperCase()) + '.' : 'No actions this session.');
+}
+const fmtDur = (a, b) => { const m = Math.max(0, Math.round((b - a) / 60000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+let LAST_HANDOVER = null;
+function renderHandover(reason){
+  const rec = handoverRecord(reason); LAST_HANDOVER = rec;
+  const actsRows = rec.acts.map(a => `<tr><td style="font-weight:800">${esc(a.id)}</td><td>${esc(a.type)}</td><td>${esc(a.equipment)}</td><td>${esc(a.details)}</td><td>${esc(a.status)}${a.via ? ' · ' + esc(a.via) : ''}</td><td>${esc(a.time)}</td></tr>`).join('');
+  const qRows = rec.turns.map(t => `<tr data-lang="${t.lang}"><td>${esc(t.time)}</td><td>${esc(LANG_NAME[t.lang])}${t.note ? `<br><small>${esc(t.note)}</small>` : ''}</td><td>${esc(t.question)}</td><td>${esc(t.answer)}</td><td>${esc(t.citations.join(', ') || '—')}</td></tr>`).join('');
+  $('handoverSlot').innerHTML = `<div class="card handover" id="handoverCard" data-card data-action="handover">
+    <div class="ttl">Shift handover<em>ENGLISH RECORD</em></div>
+    <div class="hint" style="margin:4px 0 8px">${esc(PLANT.site)} — ${esc(PLANT.unit)} · ${esc(rec.end.toDateString())} · ${hhmm(rec.start)}–${hhmm(rec.end)} (${fmtDur(rec.start, rec.end)}) · logbook language: English</div>
+    <div class="ans" id="handoverSummary">${rec.summary.map(s => `<p>${esc(s)}</p>`).join('')}</div>
+    ${rec.acts.length ? `<table class="ho-acts"><thead><tr><th>ID</th><th>Type</th><th>Equipment</th><th>Details</th><th>Status</th><th>Time</th></tr></thead><tbody>${actsRows}</tbody></table>` : ''}
+    ${rec.jobDetail.length ? `<h3 style="margin-top:12px">Checklist jobs</h3><table class="ho-jobs"><thead><tr><th>ID</th><th>Job</th><th>Equipment</th><th>Outcome</th></tr></thead><tbody>${rec.jobDetail.map(j => `<tr><td style="font-weight:800">${esc(j.id)}</td><td>${esc(j.title)}<br><small>${esc(j.citation)}</small></td><td>${esc(j.equipment || PLANT.unit)}</td><td>${esc(j.outcome)}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${rec.turns.length ? `<h3 style="margin-top:12px">Questions and cited answers (English)</h3><table class="ho-q"><thead><tr><th>Time</th><th>Lang</th><th>Question</th><th>Answer</th><th>Citations</th></tr></thead><tbody>${qRows}</tbody></table>` : ''}
+    <p class="hint" style="margin-top:8px">Cost: ${esc(rec.cost)}</p>
+    <div class="row" style="margin-top:8px"><button class="btn" type="button" id="pdfBtn">Download log PDF</button></div></div>`;
+  $('pdfBtn').addEventListener('click', () => downloadHandoverPdf(LAST_HANDOVER));
+  const card = $('handoverCard'); pulse(card);
+  autoScrollTo(card, 'center', 200, '↓ Handover ready — tap to view');
+  return rec;
+}
+const HANDOVER_RX = /\b(hand ?over|shift summary|handover log|handover summary)\b|हैंडओवर|हैन्डओवर|హ్యాండోవర్|హ్యాండ్ ఓవర్/i;
+const sessionEmpty = () => handoverRecord('check').empty;
+
+// ---- PDF (bundled jsPDF, no CDN; print-to-PDF fallback) ----
+function loadJsPDF(){
+  return new Promise((res, rej) => {
+    if (window.jspdf && window.jspdf.jsPDF) return res(window.jspdf.jsPDF);
+    const s = document.createElement('script'); s.src = '/static/vendor/jspdf.umd.min.js';
+    s.onload = () => (window.jspdf && window.jspdf.jsPDF) ? res(window.jspdf.jsPDF) : rej(new Error('jsPDF missing'));
+    s.onerror = () => rej(new Error('jsPDF failed to load')); document.head.appendChild(s);
+  });
+}
+// The PDF is English; anything outside the PDF's Latin font is replaced, never garbled.
+function pdfSafe(t){
+  return String(t == null ? '' : t)
+    .replace(/[ऀ-ॿఀ-౿]+(?:[\sऀ-ॿఀ-౿]*[ऀ-ॿఀ-౿])?/g, '[non-English text omitted]')
+    .replace(/[✔✓]/g, '').replace(/→/g, '->').replace(/[▲▼↓]/g, '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+    .replace(/[—–]/g, '-').replace(/·/g, '-').replace(/…/g, '...').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, '');
+}
+function pdfFilename(d){ const p = n => String(n).padStart(2, '0'); return `fieldvoice-handover-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.pdf`; }
+function buildHandoverPdf(J, rec){
+  const doc = new J({unit: 'mm', format: 'a4'}), W = 210, M = 15, CW = W - 2 * M, BOTTOM = 280;
+  let y = M, page = 1;
+  const lh = pt => pt * 0.42;
+  const footer = () => { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110);
+    doc.text(pdfSafe(`FieldVoice shift handover - ${PLANT.site} ${PLANT.unit} - synthetic prototype data - page ${page}`), M, 290); };
+  const need = h => { if (y + h > BOTTOM) { footer(); doc.addPage(); page++; y = M; } };
+  const para = (t, pt = 10, style = 'normal', gap = 1.6) => {
+    doc.setFont('helvetica', style); doc.setFontSize(pt); doc.setTextColor(20);
+    const lines = doc.splitTextToSize(pdfSafe(t), CW); need(lines.length * lh(pt) + gap);
+    doc.text(lines, M, y + lh(pt) * 0.8); y += lines.length * lh(pt) + gap;
+  };
+  // a heading needs room for itself and two lines, so it is never left alone at the foot of a page
+  const heading = t => { need(18); y += 2; para(t, 12, 'bold', 1); doc.setDrawColor(60); doc.line(M, y, M + CW, y); y += 2.5; };
+  const table = (cols, rows) => {
+    const pt = 8.5; doc.setFontSize(pt);
+    const drawRow = (cells, head) => {
+      doc.setFont('helvetica', head ? 'bold' : 'normal');
+      const wrapped = cells.map((c, i) => doc.splitTextToSize(pdfSafe(c), cols[i].w - 2));
+      const h = Math.max(...wrapped.map(w => w.length)) * lh(pt) + 2.4;
+      need(h);
+      if (head) { doc.setFillColor(232, 232, 232); doc.rect(M, y, CW, h, 'F'); }
+      let x = M; doc.setTextColor(20);
+      wrapped.forEach((w, i) => { doc.text(w, x + 1, y + lh(pt) * 0.8 + 1); x += cols[i].w; });
+      doc.setDrawColor(190); doc.line(M, y + h, M + CW, y + h); y += h;
+    };
+    drawRow(cols.map(c => c.h), true); rows.forEach(r => drawRow(r, false)); y += 2;
+  };
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text('FIELDVOICE - SHIFT HANDOVER LOG', M, y + 6); y += 10;
+  para(`${PLANT.site} - ${PLANT.unit} (${PLANT.area}) - synthetic prototype`, 10, 'bold');
+  para(`Date: ${rec.end.toDateString()}    Session: ${hhmm(rec.start)} - ${hhmm(rec.end)} (${fmtDur(rec.start, rec.end)})    Generated: ${rec.end.toLocaleString('en-GB')}`, 9);
+  para('Record language: English. The conversation may have been in Hindi or Telugu; translated entries are labelled. IDs, citations, part numbers and readings are exact.', 8.5);
+  heading('Handover summary'); rec.summary.forEach(s => para(s, 10));
+  heading('Actions');
+  if (rec.acts.length) table([{h: 'ID', w: 24}, {h: 'Type', w: 20}, {h: 'Equipment', w: 34}, {h: 'Details', w: 52}, {h: 'Status', w: 38}, {h: 'Time', w: 12}],
+                             rec.acts.map(a => [a.id, a.type, a.equipment, a.details, a.status + (a.via ? ', ' + a.via : ''), a.time]));
+  else para(rec.jobDetail.length ? 'No tickets or escalations this session.' : 'No actions this session.', 10);
+  heading('Questions and cited answers');
+  if (rec.turns.length) table([{h: 'Time', w: 12}, {h: 'Language', w: 22}, {h: 'Question (English)', w: 46}, {h: 'Answer (English)', w: 64}, {h: 'Citations', w: 36}],
+                              rec.turns.map(t => [t.time, LANG_NAME[t.lang] + (t.note ? ` (${t.note})` : ''), t.question, t.answer, t.citations.join(', ') || '-']));
+  else para('No questions were asked this session.', 10);
+  const st = stockRecords(); if (st.length) { heading(`Stock checks (${PLANT.bay})`); st.forEach(s => para(s, 9.5)); }
+  if (rec.jobDetail.length) {
+    heading('Checklist jobs');
+    rec.jobDetail.forEach(j => {
+      para(`${j.id} ${j.title} (${j.citation}, ${j.equipment || PLANT.unit}): ${j.outcome}`, 9.5, 'bold');
+      table([{h: 'Step', w: 12}, {h: 'Citation', w: 26}, {h: 'Step text (exact, from the SOP)', w: 104}, {h: 'Status', w: 38}],
+            j.steps.map(s => [String(s.n), s.citation + (s.loto ? ' (LOTO gate)' : ''), s.text,
+                              s.status === 'done' ? `Done, ${s.via === 'tap' ? 'tapped' : s.via === 'typed' ? 'typed' : 'by voice'} ${s.at || ''}` : 'Not done']));
+    });
+  }
+  heading('Citations'); para(rec.citations.length ? rec.citations.join(', ') : 'None.', 9.5);
+  heading('Measured cost'); para(rec.cost, 9.5);
+  heading('Notes'); para('All plant, equipment, people and part data in this record are fictional and synthetic (FieldVoice prototype). This is a session record, not a CMMS entry. FieldVoice answers only from SOPs, manuals and past tickets, and states when no SOP matches.', 8.5);
+  if (y + 36 > 286) { footer(); doc.addPage(); page++; y = M; }   // the whole signature block (last baseline at +35 mm) stays together, above the footer
+  y += 5;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setDrawColor(40);
+  [['Engineer', 'Name and signature'], [`Supervisor: ${PLANT.supervisor} (${PLANT.supervisor_role}, ${PLANT.unit})`, 'Signature']].forEach(([who, what]) => {
+    doc.text(pdfSafe(who), M, y); y += 8; doc.line(M, y, M + 110, y); doc.line(M + 120, y, M + CW, y);
+    doc.setFontSize(8); doc.text(what, M, y + 4); doc.text('Date / time', M + 120, y + 4); doc.setFontSize(10); y += 10;
+  });
+  footer();
+  return doc;
+}
+async function downloadHandoverPdf(rec){
+  rec = rec || renderHandover('button');
+  try {
+    const J = await loadJsPDF();
+    const doc = buildHandoverPdf(J, rec);
+    doc.save(pdfFilename(rec.end));
+  } catch (e) {
+    console.warn('[FieldVoice] PDF library unavailable, using print-to-PDF:', e);
+    const t = document.title; document.title = pdfFilename(rec.end).replace(/\.pdf$/, '');
+    document.body.classList.add('print-handover'); window.print();
+    document.body.classList.remove('print-handover'); document.title = t;
+  }
+}
+// The page answers the server's handover request with the spoken facts, so speech matches the card.
+function onHandoverRequest(reason){
+  const rec = renderHandover(reason);
+  if (liveActive()) L.ws.send(JSON.stringify({type: 'handover_facts', say: spokenHandover(rec)}));
+  L.handoverAsked = true;
+}
+function requestHandover(source){
+  if (liveActive()) {
+    renderHandover(source);
+    L.ws.send(JSON.stringify({type: 'note', text: 'The engineer asked for the shift handover. Call generate_handover with reason request and say its summary in English.'}));
+  } else { const rec = renderHandover(source); speakText(spokenHandover(rec)); }
+}
+// End of a Live session: the written handover card (and PDF button) appears; nothing is summarised aloud (fix 15C).
+// Silence or goodbye: card only, then close. Manual stop: card, a short goodbye from Kore, then close.
+// The spoken summary is only for an explicit "generate the handover log".
+function endWithHandover(reason, finish){
+  if (!sessionEmpty()) renderHandover(reason);
+  if (reason !== 'manual' || !liveActive() || L.ending) { finish(); return; }
+  L.ending = true; L.endingFinish = finish; L.handoverAsked = true;      // close after Kore's goodbye turn
+  micUI(true, 'ENDING…', 'GOODBYE · TAP TO SKIP');
+  setStatus('think', 'Ending session');
+  $('heard').textContent = 'Ending the session — the handover is on screen. Tap the mic to end now';
+  L.ws.send(JSON.stringify({type: 'note', text: 'The engineer ended the session. Say a short goodbye, one short sentence. Do not call any tool and do not summarise the session.'}));
+  L.endingTimer = setTimeout(endingDone, 8000);
+}
+function endingDone(){
+  if (!L.ending) return;
+  L.ending = false; clearTimeout(L.endingTimer);
+  const f = L.endingFinish; L.endingFinish = null; if (f) f();
+}
+
+// =====================================================================
+// GUIDED SOP CHECKLIST (fix 14)
+// Steps, citations and ticks come from the server (corpus text only, jobs.py). The page never ticks a step
+// itself: it shows what the server reports. Taps go to the server: Live over the WebSocket, text mode to
+// /api/job. Voice "done" is checked server-side against the engineer's own words; the LOTO step is a gate.
+// =====================================================================
+const JOB = {state: null, sid: Math.random().toString(36).slice(2) + Date.now().toString(36)};
+const JOB_START_RX = /\b(start|begin|guide me|walk me|take me|run me)\b[^.?!]*\b(job|procedure|checklist|lockout|tagout|loto|replacement|replace|alignment|cleaning|inspection|change)\b/i;
+const jobActive = () => !!(JOB.state && (JOB.state.status === 'active' || JOB.state.status === 'paused'));
+const JOB_ST = {active: 'IN PROGRESS', paused: 'PAUSED', stopped: 'STOPPED', completed: 'COMPLETED', ended: 'NOT FINISHED'};
+const critMark = t => esc(t).replace(/\b\d+(?:\.\d+)?\s*(?:–|-)?\s*(?:\d+(?:\.\d+)?\s*)?(?:Nm|mm\/s|mm|min|minutes|days?|hrs?|°C|bar)\b/g, m => `<b class="crit">${m}</b>`);
+
+function recordJob(j){
+  const e = {id: j.id, title: j.title, titleShort: j.title_short, citation: j.citation, equipment: j.equipment,
+             outcome: j.outcome, spoken: j.spoken_outcome, status: j.status,
+             steps: j.steps.map(s => ({n: s.n, citation: s.citation, text: s.text, status: s.status, via: s.via, at: s.at, loto: s.loto}))};
+  const i = SESSION.jobs.findIndex(x => x.id === j.id);
+  if (i >= 0) SESSION.jobs[i] = e; else SESSION.jobs.push(e);
+}
+// What the server needs to rebuild the job after a reconnect: steps the engineer confirmed, in order.
+function jobResumeRecord(){
+  const j = JOB.state;
+  return {id: j.id, doc_id: j.doc_id, equipment: j.equipment, status: j.status, refusals: j.refusals || 0,
+          lang: $('langChip').dataset.lang || '',
+          done: j.steps.filter(s => s.status === 'done').map(s => ({n: s.n, via: s.via, at: s.at}))};
+}
+function onJobEvent(m){
+  if (m.event === 'nomatch' || m.event === 'need_equipment') { renderJobNoMatch(m); return; }
+  if (m.event === 'resume_failed') { console.warn('[FieldVoice] checklist resume refused:', m.error); jobSessionEnded(); return; }
+  if (!m.job) return;
+  const was = JOB.state && JOB.state.id === m.job.id ? JOB.state.status : null;
+  JOB.state = m.job; recordJob(m.job); renderJob(m.job, m.event, m.say);
+  if ((m.event === 'stop' || m.event === 'complete') && was !== m.job.status) logJob(m.job);
+}
+function logJob(j){
+  addLog(j.id, 'Checklist', j.status === 'completed' ? 'open' : 'esc', `${j.equipment || PLANT.unit}: ${j.title} (${j.citation}) — ${j.outcome}`);
+  focusLogRow();
+}
+function jobMsg(text, cls){ const el = $('jobMsg'); if (el) { el.textContent = text; el.className = 'job-msg ' + (cls || ''); } }
+function renderJob(j, event, say){
+  const panel = $('jobPanel'); panel.hidden = false;
+  const n = j.steps.length, done = j.steps.filter(s => s.status === 'done').length, live = j.status === 'active' || j.status === 'paused';
+  const cur = live ? j.steps[j.current] : null;
+  const gi = j.steps.findIndex(s => s.loto), gatePassed = gi >= 0 && j.steps[gi].status === 'done';
+  const lockBadge = gi < 0 ? '' : gatePassed ? '<div class="loto-lock open">LOTO applied — hands-on steps unlocked</div>'
+                                             : '<div class="loto-lock">Hands-on work locked until LOTO</div>';
+  const rows = j.steps.map((s, i) => {
+    const st = s.status === 'done' ? 'is-done' : (live && i === j.current ? 'is-cur' : 'is-todo');
+    const meta = [`<code>${esc(s.citation)}</code>`];
+    if (gi > 0 && i < gi) meta.push('<span class="noc-tag">inspection — no contact</span>');   // before the gate, in SOP order
+    if (s.loto) meta.push('<span class="gate-tag">LOTO GATE</span>');
+    if (s.status === 'done') meta.push(`done · ${s.via === 'tap' ? 'tapped' : s.via === 'typed' ? 'typed' : 'by voice'} ${esc(s.at || '')}`);
+    else if (st === 'is-cur') meta.push(j.status === 'paused' ? 'paused here' : 'current step');
+    return `<li class="jstep ${st}${s.loto ? ' is-loto' : ''}" data-n="${s.n}"><span class="tick">${s.status === 'done' ? '✔' : s.n}</span>
+      <div class="tx">${critMark(s.text)}<div class="meta">${meta.join(' · ')}</div></div></li>`;
+  }).join('');
+  const ctl = live ? `<div class="job-ctl">
+      ${cur && cur.loto ? `<label class="loto-ack"><input type="checkbox" id="jobLoto"> Locked, tagged, zero energy proven (FV-SAF-01)</label>` : ''}
+      <button class="btn green" type="button" data-job="done">${cur && cur.loto ? 'LOTO applied — Done' : 'Done ✓'}</button>
+      <button class="btn" type="button" data-job="repeat">Repeat</button>
+      <button class="btn" type="button" data-job="${j.status === 'paused' ? 'resume' : 'pause'}">${j.status === 'paused' ? 'Resume' : 'Pause'}</button>
+      <button class="btn red" type="button" data-job="stop">Stop job</button></div>
+      <div class="hint">Say <b>done</b> / <b>next</b> (हो गया · అయింది), <b>repeat</b>, <b>pause</b>, or <b>stop the job</b>. Steps can't be skipped.</div>` :
+      `<div class="job-out"><b>${esc(JOB_ST[j.status] || j.status)}:</b> ${esc(j.outcome)} Logged below and in the handover.</div>`;
+  $('job').innerHTML = `<div class="card job" data-card data-action="job" id="jobCard">
+    <div class="ttl">${esc(j.title)}<em>${esc(JOB_ST[j.status] || j.status)}</em></div>
+    <div class="hint" style="margin:4px 0 8px">${esc(j.id)} · ${esc(j.citation)} · ${esc(j.equipment || PLANT.unit + ' (pump not named)')} · ${done}/${n} steps confirmed · steps exactly as written in the SOP</div>
+    ${live ? lockBadge : ''}<ol class="jsteps">${rows}</ol>${ctl}<div class="job-msg" id="jobMsg"></div></div>`;
+  $('job').querySelectorAll('[data-job]').forEach(b => b.addEventListener('click', () => jobTap(b.dataset.job)));
+  const curEl = $('job').querySelector('.jstep.is-cur');
+  if (event === 'gate') { jobMsg('LOTO gate: lock and tag, prove zero energy, then say "LOTO applied" (or tick the box and tap Done).', 'warn'); if (curEl) restartClass(curEl, 'gate-flash', 2600); }
+  else if (event === 'refused') { jobMsg(`Steps can't be skipped or bypassed. The step was restated; escalation to ${PLANT.supervisor} offered.`, 'warn'); if (curEl) restartClass(curEl, 'gate-flash', 2600); }
+  else if (event === 'repeat' && curEl) pulse(curEl);
+  else if (event === 'paused') jobMsg('The job is paused. Say resume or tap Resume.', 'warn');
+  else if (event === 'resume') jobMsg(`Connection restored — checklist resumed at step ${j.current + 1} of ${n}. Only the steps you confirmed are ticked.`);
+  if (curEl) autoScrollTo(curEl, 'center', 150, '↓ Checklist step — tap to view');
+  else autoScrollTo($('jobCard'), 'start', 150, '↓ Checklist — tap to view');
+  if (say && !liveActive()) speakText(say);
+}
+function renderJobNoMatch(m){
+  const nm = m.nomatch || {};
+  if (CUR) { CUR.match = false; CUR.answer = m.screen || m.say || CUR.answer; }      // screen form on screen, say for the voice
+  if (m.event === 'need_equipment') { if (m.say) { if ($('ansTxt')) $('ansTxt').textContent = m.screen || m.say; if (!liveActive()) speakText(m.say); } return; }
+  $('jobPanel').hidden = false;
+  const why = nm.reason === 'not_for_equipment' ? `${nm.doc_id} (${nm.title}) covers ${(nm.covers || []).join(', ')} only — not ${nm.equipment}.`
+                                                : `No SOP or safety note in the plant documents matches "${nm.task || ''}".`;
+  $('job').innerHTML = `<div class="nomatch"><div class="big">No SOP for this job — I won't guess the steps.</div><div>${esc(why)} Escalation to ${esc(PLANT.supervisor)} offered.</div></div>`;
+  autoScrollTo($('job'), 'start', 150, '↓ Checklist — tap to view');
+  if (m.say && !liveActive()) speakText(m.say);
+}
+function jobTap(cmd){
+  if (!JOB.state) return;
+  if (L.keepJob) { jobMsg('Reconnecting — the checklist resumes at this step when Gemini Live is back.', 'warn'); return; }
+  const cur = JOB.state.steps[JOB.state.current];
+  if (cmd === 'done' && cur && cur.loto) {
+    if (!($('jobLoto') && $('jobLoto').checked)) { jobMsg('Tick "Locked, tagged, zero energy proven" first — the LOTO step is a gate.', 'warn'); const c = $('job').querySelector('.jstep.is-cur'); if (c) restartClass(c, 'gate-flash', 2600); return; }
+    cmd = 'loto_done';
+  }
+  bumpActivity && bumpActivity();
+  if (liveActive()) { L.ws.send(JSON.stringify({type: 'job', cmd})); return; }
+  textJob({op: 'tap', cmd, loto: cmd === 'loto_done'});
+}
+async function textJob(body){
+  try {
+    const r = await (await fetch('/api/job', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                              body: JSON.stringify({sid: JOB.sid, ...body})})).json();
+    if (r.unhandled) return r;
+    if (r.event) onJobEvent(r); else if (r.error) jobMsg(r.error, 'warn');
+    return r;
+  } catch (e) { jobMsg('Checklist server unreachable — nothing was ticked.', 'warn'); return {error: String(e)}; }
+}
+// Text mode: a typed command while a job runs, or a typed "start the … job". Returns true if handled.
+async function textJobRoute(text){
+  if (jobActive()) {
+    const r = await textJob({op: 'say', text});
+    if (!r || r.unhandled) return false;
+    return true;
+  }
+  if (!JOB_START_RX.test(text)) return false;
+  newAnswerCard(text, 'text mode · checklist'); startTurn('text', text);
+  const r = await textJob({op: 'start', task: text});
+  if (r && r.ok && CUR) Object.assign(CUR, {jobCmd: true});
+  if (r && r.ok && $('ansTxt')) $('ansTxt').textContent = r.screen || r.say || '';   // codes on screen; r.say is spoken
+  return true;
+}
+// A Live session that ends mid-job loses the server's job state: record it honestly as not finished.
+function jobSessionEnded(){
+  if (!jobActive()) return;
+  const j = JOB.state; j.status = 'ended';
+  j.outcome = j.outcome.replace(/^(Not finished|Paused): /, 'Not finished, the session ended: ');
+  j.spoken_outcome = j.spoken_outcome.replace(/^(still in progress|paused)/, 'not finished');
+  recordJob(j); renderJob(j, 'ended'); logJob(j);
+}
+
+$('answer').addEventListener('click', e => {
+  const ct = e.target.closest('.cite'); if (!ct) return;
+  const s = document.querySelector(`#answer .src[data-src="${CSS.escape(ct.textContent)}"]`);
+  if (s) { slowScrollTo(s, 'center'); s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1200); }
+});
+
+// =====================================================================
+// Cost panel: measured per-query range and measured session cost; monthly figure labelled as an estimate
+// =====================================================================
+const PER_LO = 0.007, PER_HI = 0.01;               // measured on Vertex AI per answered query
+let measuredSession = 0;
+function updateCost(){
+  const n = Math.max(0, +$('cEng').value || 0) * Math.max(0, +$('cQ').value || 0) * Math.max(0, +$('cS').value || 0);
+  const usd = v => '$' + v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  $('rQ').textContent = n.toLocaleString('en-US');
+  $('rM').innerHTML = `<span class="val">≈ ${usd(n * PER_LO)}–${usd(n * PER_HI).slice(1)}</span> <small class="tag">(estimate)</small>`;
+  const sess = measuredSession > 0 ? '$' + measuredSession.toFixed(4) + ' · measured'
+             : SESSION.liveUsed ? 'no usage reported yet' : 'not measured yet';
+  $('sessMeasured').textContent = sess;
+  $('rS').innerHTML = measuredSession > 0 ? `<span class="val">$${measuredSession.toFixed(4)}</span> <small class="unit">· measured</small>`
+                    : `<span class="na">${SESSION.liveUsed ? 'No usage reported yet' : 'Not measured yet'}</span>`;
+}
+['cEng','cQ','cS'].forEach(id => $(id).addEventListener('input', updateCost));
+updateCost();
+function showUsage(u){
+  const t = u.turn || {};
+  measuredSession = u.session_cost_usd || measuredSession;
+  $('aTokens').textContent = (t.total_tokens || 0).toLocaleString('en-US');
+  $('aTokensSub').textContent = `in ${t.in_text_tokens||0} text + ${t.in_audio_tokens||0} audio · out ${t.out_audio_tokens||0} audio`;
+  $('aCost').textContent = '$' + Number(t.cost_usd || 0).toFixed(4);
+  $('aCostSub').textContent = 'measured · Live usage metadata';
+  updateCost();
+}
+
+// =====================================================================
+// Telemetry scenario (values tied to the corpus: FV-SOP-01 §2, FV-TKT-101)
+// =====================================================================
+let vibFixed = false, vibAnim = null;
+const VIB_ALERT = '<b>Vibration 7.8 mm/s</b> — in the 7.1–11.0 band of FV-SOP-01 §2: plan a shutdown within 72 hrs and raise a ticket.';
+function setVib(v){
+  $('tVib').textContent = v.toFixed(1); $('bVib').style.width = (v / 11 * 100) + '%';
+  const over = v > 7.1;
+  $('tVib').className = over ? 'c-red' : 'c-green'; $('bVib').style.background = over ? 'var(--red)' : 'var(--green)';
+  $('tgVib').classList.toggle('over', over);
+}
+function onTicketConfirmed(id){
+  if (vibFixed) return; vibFixed = true;
+  const a = $('telemAlert'); a.classList.add('ok'); a.querySelector('.tag').textContent = 'Ticket logged';
+  $('telemAlertTxt').innerHTML = '<b>' + esc(id) + ' logged in this preview</b> — simulated recovery after the FV-TKT-101 fix (bearing replaced, realigned): last time vibration went 12.4 → <b>3.8 mm/s</b>.';
+  $('telemRaise').style.display = 'none'; $('telemReset').style.display = '';
+  const t0 = performance.now(), dur = 1800, from = 7.8, to = 3.8;
+  if (vibAnim) cancelAnimationFrame(vibAnim);
+  const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    setVib(from + (to - from) * e);
+    if (p < 1) vibAnim = requestAnimationFrame(step);
+    else { $('tTmp').textContent = '64'; $('bTmp').style.width = '64%'; $('tFlow').textContent = '39.6'; $('bFlow').style.width = '99%'; } };
+  vibAnim = requestAnimationFrame(step);
+}
+function resetTelemetry(){
+  if (vibAnim) cancelAnimationFrame(vibAnim);
+  vibFixed = false; setVib(7.8);
+  $('tTmp').textContent = '70'; $('bTmp').style.width = '70%'; $('tFlow').textContent = '38.5'; $('bFlow').style.width = '96%';
+  const a = $('telemAlert'); a.classList.remove('ok'); a.querySelector('.tag').textContent = 'Over limit';
+  $('telemAlertTxt').innerHTML = VIB_ALERT; $('telemRaise').style.display = ''; $('telemReset').style.display = 'none';
+}
+$('telemAlertTxt').innerHTML = VIB_ALERT;
+$('telemRaise').addEventListener('click', () => { focusTicketCard = true; if (!scrollToTicketCard()) run(Q[0].text); });
+$('telemReset').addEventListener('click', resetTelemetry);
+
+// =====================================================================
+// GEMINI LIVE — native audio over /ws/live (Cloud Run proxy -> Vertex AI)
+// =====================================================================
+const MIC_WORKLET = `
+class MicCapture extends AudioWorkletProcessor {
+  constructor(){ super(); this.ratio = sampleRate / 16000; this.pos = 0; this.acc = 0; this.cnt = 0;
+    this.frame = new Int16Array(640); this.n = 0; this.sq = 0; }
+  process(inputs){
+    const ch = inputs[0] && inputs[0][0]; if (!ch) return true;
+    for (let i = 0; i < ch.length; i++) {
+      this.acc += ch[i]; this.cnt++; this.pos += 1;
+      if (this.pos >= this.ratio) {               // box-filter downsample to 16 kHz
+        this.pos -= this.ratio;
+        const v = Math.max(-1, Math.min(1, this.acc / this.cnt)); this.acc = 0; this.cnt = 0;
+        this.sq += v * v; this.frame[this.n++] = v < 0 ? v * 0x8000 : v * 0x7fff;
+        if (this.n === this.frame.length) {        // 640 samples = 40 ms
+          const pcm = this.frame.buffer.slice(0);
+          this.port.postMessage({pcm, rms: Math.sqrt(this.sq / this.n)}, [pcm]);
+          this.n = 0; this.sq = 0;
+        }
+      }
+    }
+    return true;
+  }
+}
+registerProcessor('mic-capture', MicCapture);`;
+const MIC_WORKLET_URL = URL.createObjectURL(new Blob([MIC_WORKLET], {type: 'application/javascript'}));
+
+// While the model is speaking, mic frames quieter than this are sent as silence,
+// so speaker echo and floor noise do not trigger a false barge-in. A clear voice
+// close to the mic still gets through and interrupts. Raise it for a noisy room or loud speakers.
+const BARGE_IN_RMS = 0.04;
+const TOOL_LABEL = {search_knowledge:'Searching SOPs', check_stock:`Checking ${PLANT.bay} stock`, raise_ticket:'Preparing ticket',
+                    escalate:'Preparing escalation', confirm_action:'Confirming', cancel_action:'Cancelling'};
+
+const L = {
+  state: 'idle',          // idle | connecting | live
+  unsupported: false,     // browser cannot stream audio at all -> browser speech only
+  fallback: false,        // last Live attempt failed; text fallback active until Live connects again
+  lastError: '',          // shown in the badge, e.g. "NotAllowedError: Permission denied"
+  connectStarted: 0, connectTicker: null, chimeUntil: 0, liveModel: '',
+  pending: new Set(),     // previews awaiting a human confirm: never auto-end while non-empty
+  lastActivity: 0, lastModelAt: 0, lastUserAt: 0, goAwayPending: false, hadTurn: false, byePending: false, endTicker: null, loudFrames: 0,
+  reconnectInfo: '', lastReconnectAt: 0,
+  tw: {shown: 0, turnStart: 0, audioRecv: 0, audioStart: 0, resetAudio: true, turnDone: true, raf: 0, lastT: 0},
+  ws: null, stream: null, inCtx: null, node: null, outCtx: null, outGain: null,
+  playHead: 0, sources: new Set(), dropAudio: false, turnOpen: false,
+  resumeHandle: null, readyTimer: null, modelText: '', userText: '', modelGap: false
+};
+const liveActive = () => L.state === 'live' && L.ws && L.ws.readyState === 1;
+
+function setBadge(txt, color){ const b = $('liveBadge'); if (b) { b.innerHTML = `<span style="color:${color}">●</span>&nbsp;${esc(txt)}`; } }
+const READY_TIMEOUT_MS = 30000;   // a cold Cloud Run instance took ~10 s to send ready; warm is ~2 s
+// One place that decides what the header claims, so it never says "native audio"
+// while the browser's own voice is speaking.
+function showMode(mode, detail){
+  const b = $('liveBadge'), v = $('voiceLine');
+  b.className = 'status mode-' + mode; v.className = 'voice-line mode-' + mode;
+  if (mode === 'live') {
+    setBadge(`Connected · Gemini Live · ${detail || 'Kore'} · native audio`, 'var(--green)');
+    v.textContent = `Connected — Gemini Live native audio (${L.liveModel || 'gemini-3.8-live'} · ${detail || 'Kore'}) · cost measured per turn`;
+  } else if (mode === 'connecting') {
+    setBadge('Connecting to Gemini Live… ' + (detail || '') + ' — not connected yet', '#111');
+    v.textContent = 'NOT CONNECTED YET — wait for the green Connected badge before speaking. A cold start can take 10–20 s.';
+  } else if (mode === 'fallback') {
+    setBadge('TEXT FALLBACK · browser voice, not Gemini' + (detail ? ' · ' + detail : ''), '#fff');
+    v.textContent = 'TEXT FALLBACK — answers are spoken by the browser\'s own voice, not Gemini Live native audio. Tap the mic to retry Gemini Live.';
+  } else {
+    setBadge('Not connected · tap the mic to connect to Gemini Live', '#5d6670');
+    v.textContent = 'Not connected — tap the mic to connect to Gemini Live (gemini-3.8-live · Kore)';
+  }
+}
+function errText(err){
+  if (!err) return 'Unknown error';
+  const name = err.name || 'Error', msg = err.message || String(err);
+  const hint = {NotAllowedError: 'microphone blocked: allow it in the site settings, then tap to retry',
+                NotFoundError: 'no microphone found', NotReadableError: 'microphone busy in another app',
+                SecurityError: 'page must be served over https', AbortError: 'microphone start was aborted'}[name];
+  return `${name}: ${msg}` + (hint ? ` (${hint})` : '');
+}
+function stopConnectTicker(){ if (L.connectTicker) clearInterval(L.connectTicker); L.connectTicker = null; }
+
+// ---- smooth typewriter for the model transcript, paced by Kore's audio ----
+// Characters of the current model turn are revealed in proportion to how much of
+// that turn's audio has actually played; with no audio it types at a steady pace.
+// When the turn is over the remainder finishes quickly and the final text is set
+// to the exact transcript.
+// Extend a cut point past combining marks and virama joins, so Indic text never shows a broken glyph mid-type.
+function clusterCut(full, n){
+  const mark = /[\p{M}\u200C\u200D]/u;
+  while (n < full.length && (mark.test(full[n]) || /[\u094D\u0C4D]/.test(full[n - 1] || ''))) n++;
+  return n;
+}
+function twReset(){ Object.assign(L.tw, {shown: 0, turnStart: 0, audioRecv: 0, audioStart: 0, resetAudio: true, turnDone: false}); }
+function twKick(){ if (!L.tw.raf) { L.tw.lastT = performance.now(); L.tw.raf = requestAnimationFrame(twFrame); } }
+function twFrame(t){
+  const tw = L.tw, el = $('ansTxt'); tw.raf = 0;
+  if (!el || !el.dataset.live) return;                                   // never touch a text-mode answer
+  const full = L.modelText, len = full.length;
+  const dt = Math.min(0.1, Math.max(0, (t - tw.lastT) / 1000)); tw.lastT = t;
+  const playing = L.sources.size > 0 && L.outCtx && tw.audioRecv > 0;
+  let desired = len, cps;
+  if (playing) {
+    const played = Math.max(0, L.outCtx.currentTime - tw.audioStart);
+    desired = tw.turnStart + (len - tw.turnStart) * Math.min(1, played / tw.audioRecv);
+    cps = 40;
+  } else cps = tw.turnDone ? Math.max(45, (len - tw.shown) / 0.6) : 22;
+  if (len - tw.shown > 240) cps *= 2;                                  // never fall far behind
+  if (desired > tw.shown) tw.shown = Math.min(desired, tw.shown + cps * dt);
+  if (tw.shown >= len - 0.01 && tw.turnDone && !L.sources.size) {
+    tw.shown = len; el.textContent = full.trim(); el.classList.remove('typing'); return;   // exact final transcript
+  }
+  el.textContent = full.slice(0, clusterCut(full, Math.floor(tw.shown))).replace(/^\s+/, '');
+  el.classList.toggle('typing', tw.shown < len || !tw.turnDone);
+  tw.raf = requestAnimationFrame(twFrame);
+}
+
+// ---- auto-end after silence or a goodbye (never while Kore speaks or a confirm is pending) ----
+const SILENCE_END_MS = 30000, FIRST_TURN_GRACE_MS = 45000, END_HINT_MS = 6000;
+const QUESTION_WAIT_MS = 60000;            // Kore asked something ("which pump?"): give the engineer time to answer (fix 17)
+const BYE_RX = /\b(that'?s all|that is all|that'?s it(,| for now)|thanks?( you)?,? (bye|goodbye)|good ?bye|bye[ -]bye|bye for now|end (the )?session|stop listening)\b|\bbye[.!]?\s*$/i;
+function bumpActivity(){ L.lastActivity = Date.now(); hideEndHint(); }
+function hideEndHint(){ const h = $('heard'); if (h && h.dataset.endHint) { delete h.dataset.endHint; h.textContent = 'Connected — go ahead and talk. Talk over the answer to interrupt.'; } }
+function canAutoEnd(){
+  L.pending.forEach(pid => { if (!document.querySelector(`#answer [data-pid="${CSS.escape(pid)}"] [data-btns]`)) L.pending.delete(pid); });
+  const quietFor = Date.now() - Math.max(L.lastUserAt, L.lastModelAt);
+  const turnBlocks = L.turnOpen && quietFor < 20000;                       // a turn that never completes stops blocking
+  return L.state === 'live' && !L.ending && !L.sources.size && !turnBlocks && !L.pending.size && !jobActive();   // never cut off a checklist
+}
+function startEndTicker(){
+  stopEndTicker(); bumpActivity();
+  L.endTicker = setInterval(() => {
+    if (L.state !== 'live') return;
+    const now = Date.now();
+    if (L.byePending && !L.sources.size && !L.pending.size && now - Math.max(L.lastUserAt, L.lastModelAt) > 8000) { autoEnd('goodbye'); return; }
+    if (!canAutoEnd()) { L.lastActivity = now; hideEndHint(); return; }
+    if (L.goAwayPending) { L.goAwayPending = false; liveReconnect('server asked to reconnect (go_away)', true); return; }
+    if (L.byePending && now - L.lastModelAt > 700) { autoEnd('goodbye'); return; }
+    const left = (!L.hadTurn ? FIRST_TURN_GRACE_MS : L.koreAsked ? QUESTION_WAIT_MS : SILENCE_END_MS) - (now - L.lastActivity);
+    if (left <= 0) { autoEnd('silence'); return; }
+    if (left <= END_HINT_MS) {
+      const h = $('heard'); h.dataset.endHint = '1';
+      h.innerHTML = `<span class="end-hint">Quiet for a while — ending in ${Math.ceil(left / 1000)} s. Just talk to keep going.</span>`;
+    }
+  }, 500);
+}
+function stopEndTicker(){ if (L.endTicker) clearInterval(L.endTicker); L.endTicker = null; }
+function autoEnd(reason){ endWithHandover(reason, () => finishAutoEnd(reason)); }
+function finishAutoEnd(reason){
+  if (L.ws && L.ws.readyState === 1) { try { L.ws.send(JSON.stringify({type: 'end'})); } catch(e) {} }
+  liveTeardown(); showMode('idle'); setStatus('', 'Session ended');
+  micUI(false, 'TAP TO TALK', 'SESSION ENDED');
+  $('heard').textContent = 'Session ended' + (reason === 'goodbye' ? '' : ' after 30 s of quiet') + ' — tap to talk again';
+  setTimeout(() => { if (L.state === 'idle' && $('micSub').textContent === 'SESSION ENDED') $('micSub').textContent = 'NOT CONNECTED · TAP TO START'; }, 4000);
+  console.info('[FieldVoice] Live session auto-ended:', reason);
+}
+function micUI(on, label, sub, waiting){
+  $('mic').classList.toggle('on', on); $('mic').classList.toggle('waiting', !!waiting);
+  $('mic').setAttribute('aria-busy', waiting ? 'true' : 'false');
+  $('micLbl').textContent = label; $('micSub').textContent = sub;
+  $('meter').classList.toggle('live', on); if (!on) mbars.forEach(b => b.style.height = '6px');
+}
+// Soft two-note UI chime on connect (local Web Audio, not a model turn). The mic sends
+// silence while it plays so Live never hears it as speech.
+function readyChime(){
+  const c = L.outCtx; if (!c) return;
+  try {
+    const t = c.currentTime + 0.02, g = c.createGain(); g.connect(c.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    [[660, 0], [990, 0.12]].forEach(([f, dt]) => { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(g); o.start(t + dt); o.stop(t + dt + 0.22); });
+    L.chimeUntil = performance.now() + 450;
+  } catch(e) {}
+}
+function connectedFlash(){
+  const b = $('liveBadge'), z = document.querySelector('.bezel');
+  [b, z].forEach(el => { if (!el) return; el.classList.remove('just-connected'); void el.offsetWidth; el.classList.add('just-connected'); });
+  setTimeout(() => [b, z].forEach(el => el && el.classList.remove('just-connected')), 2000);
+}
+
+// ---- playback: 24 kHz PCM16 from the server, gap-free scheduling ----
+function ensureOut(){
+  if (!L.outCtx) {
+    L.outCtx = new (window.AudioContext || window.webkitAudioContext)({sampleRate: 24000});
+    L.outGain = L.outCtx.createGain(); L.outGain.connect(L.outCtx.destination);
+  }
+  return L.outCtx.resume();
+}
+function playPcm(buf){
+  if (L.dropAudio || !L.outCtx) return;
+  if (buf.byteLength % 2) buf = buf.slice(0, buf.byteLength - 1);
+  const i16 = new Int16Array(buf), f32 = new Float32Array(i16.length);
+  for (let i = 0; i < i16.length; i++) f32[i] = i16[i] / 32768;
+  const ab = L.outCtx.createBuffer(1, f32.length, 24000); ab.copyToChannel(f32, 0);
+  const src = L.outCtx.createBufferSource(); src.buffer = ab; src.connect(L.outGain);
+  const now = L.outCtx.currentTime;
+  if (L.playHead < now + 0.02) L.playHead = now + 0.06;      // small jitter buffer
+  if (L.tw.resetAudio) { L.tw.resetAudio = false; L.tw.audioRecv = 0; L.tw.audioStart = L.playHead; }
+  L.tw.audioRecv += ab.duration; L.lastModelAt = Date.now(); twKick();
+  src.start(L.playHead); L.playHead += ab.duration;
+  L.sources.add(src);
+  src.onended = () => { L.sources.delete(src); if (!L.sources.size) { L.lastModelAt = Date.now(); bumpActivity(); onPlaybackIdle();
+    if (L.ending && L.endAfterPlayback) { L.endAfterPlayback = false; setTimeout(endingDone, 300); } } };
+  if (L.sources.size === 1) onPlaybackStart();
+}
+function flushPlayback(){
+  L.sources.forEach(s => { try { s.onended = null; s.stop(); } catch(e) {} });
+  L.sources.clear(); L.playHead = 0; onPlaybackIdle();
+}
+function onPlaybackStart(){
+  if (window.fvBg) window.fvBg.mode = 'gemini';
+  setStatus('speak', 'Speaking · Gemini Live'); $('interruptBtn').disabled = false;
+  $('micSub').textContent = 'GEMINI · SPEAKING';
+}
+function onPlaybackIdle(){
+  $('interruptBtn').disabled = true;
+  if (window.fvBg) window.fvBg.mode = 'idle';
+  if (L.state === 'live') {
+    const followUp = !L.textOnly && L.hadTurn && !L.ending;      // fix 17: the mic is live, say so
+    setStatus('listen', followUp ? 'Listening — ask a follow-up' : 'Listening');
+    $('micSub').textContent = L.textOnly ? 'CONNECTED · MIC OFF' : followUp ? 'LISTENING — ASK A FOLLOW-UP' : 'CONNECTED · ON AIR';
+  }
+}
+
+// ---- session start / stop ----
+// A typed question or demo tap is itself the user gesture: Live connects (Kore's audio out) and the queued question
+// goes to Kore as soon as the server says ready (fix 15A). The same tap also asks for the microphone, in parallel and
+// never holding up the answer, so the session is voice-ready for a follow-up (fix 17). Declined: mic off, typed works.
+async function openCapture(){
+  const stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true,
+                                                                    noiseSuppression: true, autoGainControl: true}});
+  let ctx = null;
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    await ctx.audioWorklet.addModule(MIC_WORKLET_URL);
+    const src = ctx.createMediaStreamSource(stream);
+    const node = new AudioWorkletNode(ctx, 'mic-capture');
+    const mute = ctx.createGain(); mute.gain.value = 0;        // keeps the graph pulling; no local echo
+    src.connect(node); node.connect(mute); mute.connect(ctx.destination);
+    return {stream, ctx, node};
+  } catch (err) { closeCapture({stream, ctx}); throw err; }
+}
+function installCapture(c){ L.stream = c.stream; L.inCtx = c.ctx; L.node = c.node; c.node.port.onmessage = ({data}) => onMicFrame(data); }
+function closeCapture(c){ try { c.stream.getTracks().forEach(t => t.stop()); } catch(e) {} if (c.ctx) c.ctx.close().catch(() => {}); }
+async function startCapture(){ installCapture(await openCapture()); }
+function requestSessionMic(){                                    // fix 17: one outstanding request at a time
+  if (L.micAsking || L.stream) return;
+  L.micAsking = true;
+  openCapture().then(c => {
+    L.micAsking = false;
+    if (L.state === 'idle' || L.stream) { closeCapture(c); return; }   // the session ended while the prompt was open
+    installCapture(c); L.textOnly = false; L.micDeclined = '';
+    if (liveActive()) micVoiceReadyUI();                        // still connecting: the ready event shows the mic-on state
+  }).catch(err => {
+    L.micAsking = false; L.micDeclined = errText(err);
+    console.info('[FieldVoice] microphone not granted; typed questions continue:', L.micDeclined);
+    if (liveActive() && L.textOnly) micDeclinedUI();
+  });
+}
+function micVoiceReadyUI(){
+  const speaking = L.sources.size > 0;
+  micUI(true, 'TAP TO END', speaking ? 'GEMINI · SPEAKING' : L.hadTurn ? 'LISTENING — ASK A FOLLOW-UP' : 'CONNECTED · ON AIR');
+  if (!speaking && L.hadTurn) setStatus('listen', 'Listening — ask a follow-up');
+  bumpActivity();
+}
+function micDeclinedUI(){
+  micUI(false, 'TAP MIC TO TALK', 'CONNECTED · MIC OFF');
+  $('heard').textContent = 'Microphone not allowed — typed questions still go to Kore. Tap the mic to talk in this same session.';
+}
+async function attachMic(){                                      // mic tapped during a typed (mic-off) Live session
+  if (L.micAsking) return;                                       // the permission prompt from the question tap is still open
+  try {
+    await startCapture(); L.textOnly = false; L.micDeclined = '';
+    micVoiceReadyUI();
+    $('heard').textContent = 'Mic on — go ahead and talk. Talk over the answer to interrupt.';
+  } catch (err) {
+    $('heard').textContent = 'Microphone not available — ' + errText(err) + '. Typed questions still go to Gemini Live.';
+  }
+}
+const liveRecentlyFailed = () => L.failedAt && Date.now() - L.failedAt < 60000;
+async function liveStart(opts){
+  if (L.state !== 'idle' || L.unsupported) return;
+  const askMic = !!(opts && opts.askMic);                        // typed / demo start: Live now, the mic in parallel
+  L.textOnly = askMic || !!(opts && opts.textOnly);
+  $('liveAlert').style.display = 'none';
+  const verb = L.reconnectInfo ? 'Reconnecting to' : 'Connecting to';
+  cancelSpeechSilent();                                          // never let the fallback voice talk over a retry
+  L.state = 'connecting'; micUI(false, 'CONNECTING…', 'NOT CONNECTED YET', true);
+  setStatus('connecting', 'Connecting');
+  L.connectStarted = Date.now(); stopConnectTicker();
+  const tick = () => {
+    const secs = Math.round((Date.now() - L.connectStarted) / 1000);
+    showMode('connecting', (L.reconnectInfo ? 'reconnecting after a drop · ' : '') + secs + ' s');
+    $('heard').textContent = 'Wait for the green Connected badge before speaking. ' + verb + ' Gemini Live… ' + secs + ' s'
+      + (L.reconnectInfo ? ' (connection dropped: ' + L.reconnectInfo + ')' : '') + (secs >= 6 ? ' — the server is waking up, this can take up to 30 s' : '') + ' · tap the mic to cancel';
+  };
+  tick(); L.connectTicker = setInterval(tick, 1000);
+  try {
+    await ensureOut();                                           // needs the tap gesture
+    if (!L.textOnly) await startCapture();                       // a typed turn never waits for the microphone
+    else if (askMic) requestSessionMic();
+  } catch (err) {
+    liveTeardown();
+    liveFail('Mic/audio failed — ' + errText(err));
+    return;
+  }
+  const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/live'
+            + (L.resumeHandle ? '?resume=' + encodeURIComponent(L.resumeHandle) : '');
+  const ws = new WebSocket(url); ws.binaryType = 'arraybuffer'; L.ws = ws;
+  L.readyTimer = setTimeout(() => { if (L.state === 'connecting') liveFail(`No reply from Gemini Live after ${READY_TIMEOUT_MS / 1000} s`); }, READY_TIMEOUT_MS);
+  ws.onmessage = e => { if (typeof e.data === 'string') { try { onLiveJson(JSON.parse(e.data)); } catch(x) {} } else playPcm(e.data); };
+  ws.onclose = e => {
+    const why = `WebSocket closed (code ${e.code}${e.reason ? ', ' + e.reason : ''})`;
+    if (L.state === 'connecting') liveFail(why + (e.code === 1006 ? ' — server unreachable or upgrade refused' : e.code === 1008 ? ' — origin not allowed' : ''));
+    else if (L.state === 'live') {
+      if (e.code === 1000) { liveTeardown(); showMode('idle'); setStatus('', 'Live session ended'); $('heard').textContent = 'Live session ended — tap the mic to talk again'; }
+      else liveReconnect(why);
+    }
+  };
+  ws.onerror = () => {};                                         // details arrive in onclose
+}
+// One automatic reconnect per drop (at most one every 30 s), resuming the session
+// when the server gave a handle. If it fails, the red TEXT FALLBACK states both reasons.
+function liveReconnect(why, force){
+  const allowed = force || Date.now() - L.lastReconnectAt > 30000;
+  expirePendingCards(why);
+  if (!allowed) { liveFail(`Connection dropped mid-session: ${why}; automatic reconnect already tried in the last 30 s`); return; }
+  L.lastReconnectAt = Date.now(); L.reconnectInfo = why;
+  console.warn('[FieldVoice] Live dropped, reconnecting once:', why);
+  L.keepJob = jobActive();                       // a running checklist survives the reconnect (fix 16A)
+  const textOnly = L.textOnly; liveTeardown(); liveStart({textOnly});
+}
+function onMicFrame(d){
+  if (!liveActive()) return;                                     // no live meter until the server says ready
+  const lvl = Math.min(1, d.rms * 8);
+  mbars.forEach((b, i) => b.style.height = (6 + lvl * 28 * (1 - Math.abs(i - 6.5) / 9)) + 'px');
+  if (window.fvBg && !L.sources.size) window.fvBg.mode = lvl > 0.15 ? 'user' : 'idle';
+  if (performance.now() < L.chimeUntil || L.ending) { L.ws.send(new ArrayBuffer(d.pcm.byteLength)); return; }
+  if (!L.sources.size) { L.loudFrames = d.rms > 0.06 ? L.loudFrames + 1 : 0; if (L.loudFrames >= 12) bumpActivity(); }
+  const gated = L.sources.size > 0 && d.rms < BARGE_IN_RMS;
+  L.ws.send(gated ? new ArrayBuffer(d.pcm.byteLength) : d.pcm);
+}
+function liveStop(){ endWithHandover('manual', finishStop); }
+function finishStop(){
+  if (L.ws && L.ws.readyState === 1) { try { L.ws.send(JSON.stringify({type: 'end'})); } catch(e) {} }
+  liveTeardown(); showMode('idle'); setStatus('', 'Ready'); $('heard').textContent = 'Live session ended — tap the mic to talk again';
+}
+// Reply language, detected from the script of Kore's own transcript (Hinglish in Latin script shows as English).
+function detectLang(t){
+  const dev = (t.match(/[\u0900-\u097F]/g) || []).length, tel = (t.match(/[\u0C00-\u0C7F]/g) || []).length,
+        lat = (t.match(/[A-Za-z]/g) || []).length;
+  if (tel > 3 && tel >= dev) return ['te', 'తెలుగు · Telugu'];
+  if (dev > 3) return ['hi', 'हिन्दी · Hindi'];
+  if (lat > 3) return ['en', 'English'];
+  return null;
+}
+function showLang(t){
+  const d = detectLang(t || ''); if (!d) return;
+  const c = $('langChip'); c.style.display = ''; c.dataset.lang = d[0]; c.textContent = 'Reply language: ' + d[1];
+}
+function liveTeardown(){
+  $('langChip').style.display = 'none';
+  if (!L.keepJob) jobSessionEnded();             // kept only while an automatic reconnect is under way
+  clearTimeout(L.endingTimer); L.ending = false; L.endAfterPlayback = false;
+  clearTimeout(L.readyTimer); stopConnectTicker(); stopEndTicker();
+  L.byePending = false; L.turnOpen = false; L.tw.turnDone = true; twKick();
+  const ws = L.ws; L.ws = null; L.state = 'idle';
+  if (ws) { ws.onclose = null; try { ws.close(); } catch(e) {} }
+  if (L.stream) L.stream.getTracks().forEach(t => t.stop());
+  if (L.inCtx) L.inCtx.close().catch(() => {});
+  L.stream = L.inCtx = L.node = null;
+  flushPlayback();
+  if (L.unsupported) micUI(false, 'TAP TO TALK', 'BROWSER SPEECH · TEXT MODE');
+  else micUI(false, L.fallback ? 'TAP TO RETRY' : 'TAP TO TALK', L.fallback ? 'RETRY GEMINI LIVE' : 'NOT CONNECTED · TAP TO START');
+  if (window.fvBg) window.fvBg.mode = 'idle';
+}
+function liveFail(msg){
+  // Not permanent: the next mic tap tries Gemini Live again.
+  if (L.pendingText && !L.typedRetried && !L.unsupported) {      // a queued typed turn: retry once before falling back
+    L.typedRetried = true; console.warn('[FieldVoice] Live connect failed, retrying once:', msg);
+    liveTeardown(); liveStart({askMic: true}); return;
+  }
+  if (L.reconnectInfo) { msg = `Connection dropped mid-session (${L.reconnectInfo}); automatic reconnect failed: ${msg}`; L.reconnectInfo = ''; }
+  expirePendingCards('Live failed');
+  L.keepJob = false;                             // resume impossible: the job is logged as not finished, as before
+  L.fallback = true; L.lastError = msg; liveTeardown();
+  showMode('fallback', msg);
+  if (!L.unsupported) {                // banner text is written only when a real fallback happens (empty in the static page)
+    $('liveAlertHead').textContent = 'Gemini Live failed — answers now use TEXT FALLBACK (browser voice, not Gemini).';
+    $('liveRetry').textContent = 'Retry Gemini Live';
+    $('liveAlertTxt').textContent = 'Reason: ' + msg; $('liveAlert').style.display = 'block';
+  }
+  setStatus('alert', 'Gemini Live failed · text fallback');
+  $('heard').textContent = L.unsupported
+    ? msg + ' — type a question, or tap the mic for browser speech.'
+    : 'Gemini Live failed: ' + msg + '. Tap the mic to retry. Typed questions use text mode (browser voice) until Live connects.';
+  console.warn('[FieldVoice] Live failed:', msg);
+  if (L.pendingText) {                                           // failed after the retry: answer honestly in text mode
+    const t = L.pendingText; L.pendingText = null; L.failedAt = Date.now();
+    setTimeout(() => runText(t), 0);
+  }
+}
+function liveSendText(text){
+  L.dropAudio = false; flushPlayback();
+  newAnswerCard(text, 'Gemini Live · typed'); $('ansTxt').dataset.live = '1'; L.turnOpen = true; L.modelText = ''; L.userText = text; twReset();
+  startTurn('live', text); if (HANDOVER_RX.test(text)) { CUR.handover = true; renderHandover('request'); }
+  L.lastUserAt = Date.now(); L.koreAsked = false;
+  L.hadTurn = true; L.byePending = BYE_RX.test(text); bumpActivity();
+  L.ws.send(JSON.stringify({type: 'text', text}));
+  sessionQ++; updateCost(); setStatus('think', 'Thinking');
+}
+
+// ---- server events ----
+function onLiveJson(m){
+  switch (m.type) {
+    case 'ready':
+      clearTimeout(L.readyTimer); stopConnectTicker(); L.state = 'live'; L.fallback = false; L.lastError = '';
+      SESSION.liveUsed = true; SESSION.costBase = SESSION.cost; L.ending = false;
+      L.liveModel = m.model;
+      if (L.textOnly) micUI(false, L.micAsking ? 'TAP TO TALK' : 'TAP MIC TO TALK', 'CONNECTED · MIC OFF');
+      else micUI(true, 'TAP TO END', 'CONNECTED · ON AIR');
+      showMode('live', m.voice || 'Kore');
+      connectedFlash(); readyChime();
+      console.info(`[FieldVoice] Gemini Live ready in ${((Date.now() - L.connectStarted) / 1000).toFixed(1)} s`);
+      setStatus('listen', 'Listening');
+      $('heard').textContent = L.reconnectInfo ? `Reconnected after a dropped connection (${L.reconnectInfo}) — carry on talking.` : 'Connected — go ahead and talk. Talk over the answer to interrupt.';
+      L.reconnectInfo = ''; L.hadTurn = false; L.byePending = false; L.goAwayPending = false; L.lastModelAt = 0; L.lastUserAt = 0;
+      if (L.textOnly) $('heard').textContent = L.micAsking ? 'Connected — allow the microphone to ask follow-ups by voice.'
+        : 'Connected — Kore answers typed questions with native audio. Tap the mic to talk in this same session.';
+      $('liveAlert').style.display = 'none'; L.failedAt = 0;
+      startEndTicker();
+      if (L.keepJob) { L.keepJob = false; if (jobActive()) L.ws.send(JSON.stringify({type: 'job_resume', job: jobResumeRecord()})); }
+      if (L.pendingText) { const t = L.pendingText; L.pendingText = null; liveSendText(t); }
+      break;
+    case 'transcript':
+      if (m.role === 'user') {
+        if (m.typed) break;
+        if (!L.turnOpen) {
+          L.replyInCard = !!document.querySelector('#answer [data-card] [data-btns]') && L.pending.size > 0;
+          if (L.replyInCard) { L.turnOpen = true; L.userText = ''; L.modelGap = true; L.byePending = false; }   // "yes" / "cancel" to the card on screen: keep it
+          else { newAnswerCard('', 'Gemini Live · voice'); $('ansTxt').dataset.live = '1'; L.turnOpen = true; L.modelText = ''; L.userText = ''; twReset(); L.byePending = false; sessionQ++; updateCost(); startTurn('live', ''); }
+        }
+        L.lastUserAt = Date.now(); L.koreAsked = false;
+        L.userText += m.text; if (!L.replyInCard) { $('askedTxt').textContent = L.userText.trim(); if (CUR) CUR.question = L.userText.trim(); }
+        if (!L.replyInCard && CUR && !CUR.handover && HANDOVER_RX.test(L.userText)) { CUR.handover = true; renderHandover('request'); }
+        L.hadTurn = true; bumpActivity(); if (BYE_RX.test(L.userText.trim())) L.byePending = true;
+        $('heard').textContent = '“' + L.userText.trim() + '”'; $('interruptMsg').style.display = 'none';
+      } else {
+        ensureCard('Gemini Live');
+        if (L.modelGap) {                                        // a new model turn in the same card
+          if (L.modelText.trim()) { L.modelText = L.modelText.trim() + '\n'; L.tw.shown = Math.min(L.tw.shown, L.modelText.length); }
+          L.tw.turnStart = L.modelText.length; L.tw.turnDone = false;   // audio stats were reset at turn_complete / interrupted
+        }
+        if (!$('ansTxt').dataset.live) { $('ansTxt').dataset.live = '1'; L.tw.shown = 0; L.tw.turnStart = 0; L.tw.turnDone = false; }
+        L.modelGap = false; L.modelText += m.text; L.lastModelAt = Date.now(); twKick();
+        if (!CUR) startTurn('live', ''); CUR.answer = L.modelText.trim();
+        showLang(L.modelText.slice(L.tw.turnStart));
+      }
+      break;
+    case 'interrupted':
+      flushPlayback(); L.dropAudio = false; L.turnOpen = false; L.modelGap = true; L.tw.turnDone = true; L.tw.resetAudio = true; twKick(); bumpActivity();
+      $('interruptMsg').textContent = 'Interrupted — listening'; $('interruptMsg').style.display = '';
+      break;
+    case 'turn_complete':
+      if (L.ending && L.handoverAsked) { if (!L.sources.size) setTimeout(endingDone, 400); else L.endAfterPlayback = true; }
+      L.turnOpen = false; L.dropAudio = false; L.modelGap = true; L.tw.turnDone = true; L.tw.resetAudio = true;
+      L.koreAsked = /[?？]["”’)\s]*$/.test((L.modelText || '').split('\n').pop().trim());   // her last turn ends on a question
+      L.lastModelAt = Date.now(); bumpActivity(); twKick();
+      if (!L.sources.size) onPlaybackIdle();
+      break;
+    case 'tool_call':
+      L.lastModelAt = Date.now(); bumpActivity();
+      if (CUR && (m.name === 'search_knowledge' || m.name === 'check_stock')) {
+        const q = (m.args && (m.args.query || m.args.part)) || '';
+        if (q && !/[\u0900-\u097F\u0C00-\u0C7F]/.test(q)) CUR.queries.push(q);       // the record keeps the English query only
+      }
+      setStatus('think', TOOL_LABEL[m.name] || 'Working'); $('micSub').textContent = 'GEMINI · ' + (TOOL_LABEL[m.name] || 'WORKING').toUpperCase();
+      break;
+    case 'evidence':
+      if (CUR) { CUR.match = m.match; CUR.refused = !!m.refused;
+        if (m.match) { CUR.citations = (m.hits || []).map(h => h.citation); CUR.evidence = (m.hits && m.hits[0] && m.hits[0].text) || ''; } }
+      renderEvidence(m); break;
+    case 'stock': SESSION.stock.push({t: new Date(), results: m.results || []}); if (CUR) CUR.stock = m.results || []; renderStock(m.results); break;
+    case 'handover_request': onHandoverRequest(m.reason || 'request'); break;
+    case 'job': if (CUR && !['nomatch', 'resume', 'resume_failed'].includes(m.event)) CUR.jobCmd = true; onJobEvent(m); break;
+    case 'action_preview':
+      SESSION.previews[m.preview.preview_id] = {pv: m.preview, status: 'pending', t: new Date()};
+      renderActionCard(m.preview, (yes, loto) => { if (liveActive()) L.ws.send(JSON.stringify({type: 'confirm', preview_id: m.preview.preview_id, confirmed: yes, loto_ack: loto})); });
+      break;
+    case 'action_result':
+      { const r = SESSION.previews[m.preview_id];
+        if (r) Object.assign(r, {status: m.executed ? 'executed' : 'cancelled', via: m.via, result: m.result, loto: m.loto_ack, t2: new Date()}); }
+      settleActionCard(m.preview_id, m.executed, m.result, m.via);
+      if (m.executed) logResult(m.action, m.result);
+      break;
+    case 'usage': SESSION.cost = SESSION.costBase + (m.session_cost_usd || 0); showUsage(m); break;
+    case 'resume_handle': L.resumeHandle = m.handle; break;
+    case 'go_away':                                             // server will drop soon: reconnect with the handle
+      L.goAwayPending = true;                                     // reconnects at the next quiet moment (end ticker)
+      break;
+    case 'session_end':
+      if (!sessionEmpty()) renderHandover('server_end');           // the server closed it: written record, no speech
+      liveTeardown(); showMode('idle'); setStatus('', 'Ready');
+      $('heard').textContent = m.reason === 'idle' ? 'Live session closed after silence — tap the mic to start again' : 'Live session reached its time limit — tap the mic to start again';
+      break;
+    case 'error':
+      if (m.fatal) liveFail(m.message || 'Gemini Live failed.');
+      else { $('interruptMsg').textContent = m.message; $('interruptMsg').style.display = ''; }
+      break;
+  }
+}
+
+// =====================================================================
+// TEXT FALLBACK — /api/ask (+ browser speech only when Live is unavailable)
+// =====================================================================
+async function runBackend(text){
+  const res = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({query:text, mode:'text', sid: JOB.sid})});
+  if (!res.ok) throw new Error('backend ' + res.status);
+  return await res.json();
+}
+function renderBackendAnswer(text, data){
+  newAnswerCard(text, 'text mode · ' + (data.fallback || 'backend'));
+  $('ansTxt').textContent = partNames(data.answer || '');
+  if (CUR && CUR.mode === 'text') {
+    Object.assign(CUR, {answer: data.answer || '', match: data.no_match ? false : (data.hits && data.hits.length ? true : null),
+                        citations: data.citations || [], evidence: (data.hits && data.hits[0] && data.hits[0].text) || ''});
+    if ((data.refused || /bypass|override|skip loto|without loto/i.test(text)) && data.no_match) CUR.refused = true;
+  }
+  if (data.stock && data.stock.results) { SESSION.stock.push({t: new Date(), results: data.stock.results}); if (CUR && CUR.mode === 'text') CUR.stock = data.stock.results; }
+  (data.actions || []).forEach(pv => { if (pv.action !== 'check_stock') SESSION.previews[pv.preview_id] = {pv, status: 'pending', t: new Date()}; });
+  if (data.no_match) {
+    renderEvidence({match: false, refused: !!data.refused, hits: []});
+  } else if (data.hits && data.hits.length) {
+    renderEvidence({match: true, retriever: data.fallback || 'backend', hits: data.hits,
+                    loto_required: data.hits.some(h => /^FV-(SOP-0[2348]|SOP-10|SAF-01)$/.test(h.doc_id))});
+  }
+  if (data.stock && data.stock.results) renderStock(data.stock.results);
+  (data.actions || []).forEach(pv => renderActionCard(pv, async (yes) => {
+    try {
+      const r = await (await fetch('/api/confirm', {method:'POST', headers:{'Content-Type':'application/json'},
+                                                    body: JSON.stringify({preview_id: pv.preview_id, confirmed: yes})})).json();
+      settleActionCard(pv.preview_id, !!r.executed, r.result, 'tap');
+      { const rec = SESSION.previews[pv.preview_id];
+        if (rec) Object.assign(rec, {status: r.executed ? 'executed' : 'cancelled', via: 'tap', result: r.result, t2: new Date()}); }
+      if (r.executed && pv.action === 'check_stock') renderStock(r.result.results);
+      else if (r.executed) logResult(pv.action, r.result);
+    } catch (e) { settleActionCard(pv.preview_id, false, null, 'tap'); }
+  }));
+  if (!scrollToTicketCard() && !(data.actions || []).length) scheduleAnswerScroll();
+  if (data.greeting || data.capability) speakText(data.answer || '');
+  else if (data.refused) speakText(data.answer || '');                          // safety refusal: said plainly, as Kore does
+  else if (data.no_match) speakText("I don't have an SOP for that, and I won't guess. The escalation card is on screen.");
+  else if (data.ask_pump && !(data.hits || []).length) speakText(data.ask_pump);   // asks which pump first, as Kore does
+  else {
+    const lead = firstSentences(stripIds(data.answer), 2);
+    speakText(lead + (data.ask_pump && !lead.includes(data.ask_pump) ? ' ' + data.ask_pump : '') + ' Sources are on screen.');
+  }
+}
+function run(text){
+  text = (text || '').trim();
+  if (!text) return;
+  SCROLL.userAt = 0;                       // asking a question means "follow my answer", even right after a scroll
+  if (liveActive()) { liveSendText(text); return; }
+  if (L.state === 'connecting') { queueLiveTurn(text); return; }        // sent as soon as Live is ready
+  if (L.state === 'idle' && !L.unsupported && !liveRecentlyFailed()) {   // the tap is the gesture: connect Live first
+    L.typedRetried = false; queueLiveTurn(text); liveStart({askMic: true}); return;
+  }
+  runText(text);
+}
+function queueLiveTurn(text){
+  L.pendingText = text;
+  newAnswerCard(text, 'Gemini Live · connecting');
+  $('ansTxt').textContent = 'Connecting to Gemini Live — your question goes to Kore as soon as the green Connected badge shows.';
+}
+function runText(text){                    // text mode: only when Live is unavailable (red TEXT FALLBACK badge)
+  if (busy) return;
+  if (HANDOVER_RX.test(text)) { requestHandover('request'); return; }
+  if (jobActive() || JOB_START_RX.test(text)) {          // checklist commands and job starts (fix 14)
+    busy = true; cancelSpeechSilent();
+    textJobRoute(text).then(handled => { busy = false; if (!handled) askText(text); });
+    return;
+  }
+  askText(text);
+}
+function askText(text){
+  cancelSpeechSilent(); $('interruptMsg').style.display = 'none';
+  busy = true; const t0 = performance.now();
+  setStatus('think', 'Searching SOPs'); newAnswerCard(text, 'text mode'); startTurn('text', text);
+  $('ansTxt').textContent = 'Retrieving from SOPs, tickets and manuals…'; $('heard').textContent = 'Searching SOPs…';
+  runBackend(text).then(data => {
+    busy = false; sessionQ++; updateCost();
+    $('aTime').textContent = ((performance.now() - t0) / 1000).toFixed(2) + ' s';
+    $('aTokens').textContent = '—'; $('aTokensSub').textContent = 'text mode: no model call';
+    $('aCost').textContent = '—'; $('aCostSub').textContent = 'text mode';
+    if (data && data.ok !== false) { setStatus('', 'Answered · text mode'); renderBackendAnswer(text, data); }
+    else renderOffline(text);
+  }).catch(() => { busy = false; renderOffline(text); });
+}
+function renderOffline(text){
+  setStatus('alert', 'Backend unreachable');
+  newAnswerCard(text, 'offline');
+  $('nomatchSlot').innerHTML = '<div class="nomatch"><div class="big">Backend unreachable — no answer given.</div><div>FieldVoice only answers from the SOPs, manuals and tickets on the server, so it will not answer from memory. Check the connection and try again.</div></div>';
+}
+// Demo questions rotate through the empty box as ghost text; ASK on an empty box asks the one shown.
+const DEMO_Q = Q.map(q => q.text);
+let demoIdx = 0;
+function demoTick(){
+  const el = $('q');
+  if (document.activeElement === el || el.value) return;          // paused while focused or typed in
+  el.classList.add('ph-fade');
+  setTimeout(() => { demoIdx = (demoIdx + 1) % DEMO_Q.length; el.placeholder = 'Try: ' + DEMO_Q[demoIdx]; el.classList.remove('ph-fade'); }, 350);
+}
+setInterval(demoTick, 3000);
+const askBox = () => ($('q').value.trim() || DEMO_Q[demoIdx]);
+$('ask').addEventListener('click', () => run(askBox()));
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); run(askBox()); } });
+
+// ---- browser TTS, fallback only ----
+function stripIds(t){ return (t || '').replace(/FV-[A-Z]{3}-\d+(\s*§\d+)?/g, '').replace(/\b(BRG|SEL|IMP|CPL|OIL)-[A-Z0-9-]+/g, 'the part').replace(/From\s*:\s*/g, '').replace(/Also see[^.]*\./g, '').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim(); }
+function firstSentences(text, n){ const parts = (text || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean); return parts.slice(0, n || 2).join(' '); }
+
+// Spoken form for the browser voice: units, ranges and pump tags as a person says them.
+const TTS_DIGIT = {'0':'oh','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine'};
+// Answer text and speech name the part, never its code (bearing numbers 6205 / 6308 included).
+// The exact part numbers stay in the Sources panel, stock tiles, action cards and session log.
+const PART_NAMES = {'BRG-6205-2RS':'the bearing', 'BRG-6308-2RS':'the bearing', 'SEL-M45-CARB':'the 45 mm seal',
+                    'SEL-M55-CARB':'the 55 mm seal', 'IMP-160-CI':'the 160 mm impeller',
+                    'CPL-L110-RUB':'the coupling spider', 'OIL-VG46-20L':'the VG 46 oil'};
+function partNames(t){
+  return (t || '')
+    .replace(/The bearing part number for (P-10\d) is BRG-[A-Z0-9-]+\./g, 'The exact bearing part number for $1 is in Sources.')
+    .replace(/ball bearing (?:6205|6308) BRG-[A-Z0-9-]+/g, 'ball bearing')
+    .replace(/(?:6205|6308) DE \/ (?:6205|6308) NDE — BRG-[A-Z0-9-]+/g, 'the same bearing at both ends')
+    .replace(/\b(?:BRG|SEL|IMP|CPL|OIL)-[A-Z0-9-]+/g, c => PART_NAMES[c] || 'the part')
+    .replace(/\bthe bearing bearing\b/g, 'the bearing')
+    .replace(/(the \d+ mm seal),? (?:a )?\d+ mm mechanical seal/g, '$1')
+    .replace(/coupling spider the coupling spider/g, 'coupling spider')
+    .replace(/\s*\(the (?:VG 46 oil|160 mm impeller)\)/g, '')
+    .replace(/\b(?:6205|6308)(?:\s*(?:DE|NDE))?(?:\s*\/\s*)?/g, '')
+    .replace(/\s{2,}/g, ' ').replace(/\s+([.,;:])/g, '$1').trim();
+}
+function ttsNormalize(t){
+  t = partNames(t);
+  return stripIds(t)
+    .replace(/\b([PM])-(\d)(\d)(\d)\b/g, (m, k, a, b, c) => `${k} ${TTS_DIGIT[a]} ${TTS_DIGIT[b]} ${TTS_DIGIT[c]}`)
+    .replace(/§\s*(\d+)/g, 'step $1')
+    .replace(/(\d)\s*[–—-]\s*(\d)/g, '$1 to $2')
+    .replace(/(\d)\s*mm\s*\/\s*s\b/gi, '$1 millimetres per second').replace(/\bmm\s*\/\s*s\b/gi, 'millimetres per second')
+    .replace(/(\d)\s*mm\s*\/\s*100\s*mm\b/gi, '$1 millimetres per 100 millimetres')
+    .replace(/(\d)\s*(N·m|N\.m|Nm)\b/g, '$1 newton metres')
+    .replace(/(\d)\s*mm\b/g, '$1 millimetres')
+    .replace(/(\d)\s*°\s*C\b/g, '$1 degrees Celsius')
+    .replace(/(\d)\s*m³\s*\/\s*h(r)?\b/g, '$1 cubic metres per hour')
+    .replace(/(\d)\s*kW\b/g, '$1 kilowatts')
+    .replace(/(\d)\s*dB(\(A\))?/g, '$1 decibels')
+    .replace(/(\d)\s*hrs?\b/g, '$1 hours').replace(/(\d)\s*-?\s*min\b/g, '$1 minutes')
+    .replace(/(\d)\s*%/g, '$1 percent')
+    .replace(/(\d)\s*bar\b/g, '$1 bar')
+    .replace(/\b1×/g, 'one times')
+    .replace(/\s*\/\s*/g, ' or ')
+    .replace(/[—–]/g, ', ').replace(/\s+/g, ' ').replace(/\s+([.,;:!?])/g, '$1').trim();
+}
+
+// Prefer a natural female English voice; voices load asynchronously in Chrome.
+let ttsVoice = null;
+function pickTtsVoice(){
+  const vs = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
+  const en = vs.filter(v => /^en(-|_|$)/i.test(v.lang));
+  const prefer = [/Natural.*(Neerja|Sonia|Libby|Aria|Jenny|Natasha)/i, /Google UK English Female/i,
+                  /(Neerja|Heera|Veena|Sonia|Libby|Serena|Samantha|Karen|Moira|Tessa|Zira|Aria|Jenny|Susan|Hazel)/i, /female/i];
+  for (const rx of prefer) { const v = en.find(x => rx.test(x.name)); if (v) return v; }
+  return en.find(v => /en-(IN|GB)/i.test(v.lang)) || en[0] || null;
+}
+if ('speechSynthesis' in window) {
+  ttsVoice = pickTtsVoice();
+  window.speechSynthesis.addEventListener('voiceschanged', () => { ttsVoice = pickTtsVoice(); });
+}
+
+let speaking = false, ttsQueue = [], ttsGapTimer = null;
+function cancelSpeechSilent(){
+  ttsQueue = []; if (ttsGapTimer) { clearTimeout(ttsGapTimer); ttsGapTimer = null; }
+  try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch(e) {}
+  speaking = false; $('interruptBtn').disabled = !L.sources.size;
+}
+function ttsNext(){
+  if (!speaking) return;
+  const chunk = ttsQueue.shift();
+  if (!chunk) { speaking = false; $('interruptBtn').disabled = true; setStatus('', 'Answered · text mode'); return; }
+  const u = new SpeechSynthesisUtterance(chunk);
+  const ind = /[\u0C00-\u0C7F]/.test(chunk) ? 'te' : (/[\u0900-\u097F]/.test(chunk) ? 'hi' : '');   // a Hindi/Telugu "which pump?"
+  if (ind) { const v = window.speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(ind)); if (v) u.voice = v; u.lang = v ? v.lang : ind + '-IN'; }
+  else if (ttsVoice) { u.voice = ttsVoice; u.lang = ttsVoice.lang; } else u.lang = 'en-IN';
+  u.rate = 0.85; u.pitch = 1.0;                                  // slower and calmer than the default
+  u.onend = u.onerror = () => { if (speaking) ttsGapTimer = setTimeout(ttsNext, 250); };
+  window.speechSynthesis.speak(u);
+}
+function speakText(raw){
+  const t = ttsNormalize(raw);
+  if (!t || !('speechSynthesis' in window)) return;
+  cancelSpeechSilent();
+  ttsVoice = ttsVoice || pickTtsVoice();
+  // Short utterances: Chrome cuts long ones off after ~15 s.
+  ttsQueue = t.split(/(?<=[.!?;])\s+/).filter(Boolean);
+  speaking = true; $('interruptBtn').disabled = false;
+  showMode('fallback', L.lastError || 'Gemini Live not connected');
+  setStatus('speak', 'Speaking · browser voice (TEXT FALLBACK)');
+  ttsNext();
+}
+
+// ---- interrupt button: works for Live playback and fallback TTS ----
+$('interruptBtn').addEventListener('click', () => {
+  if (L.sources.size) {
+    flushPlayback(); L.dropAudio = true;                         // drop the rest of this model turn
+    $('interruptMsg').textContent = 'Interrupted — go ahead'; $('interruptMsg').style.display = '';
+    return;
+  }
+  if (speaking) {
+    cancelSpeechSilent(); $('interruptMsg').style.display = '';
+    if (L.unsupported) { $('interruptMsg').textContent = 'Interrupted — listening again'; srStart(); }
+    else $('interruptMsg').textContent = 'Interrupted — tap the mic to retry Gemini Live, or type';
+  }
+});
+
+// ---- Translated screen labels: built, switched off for the demo (applyLang forces 'en'). ----
+// Gemini Live voice already mirrors English, Hindi and Telugu (system instruction); this layer is only the UI text.
+const LANGS = {en:'en-US', hi:'hi-IN', te:'te-IN', fr:'fr-FR', es:'es-ES', it:'it-IT'};
+let UI_LANG = 'en';
+const I18N = {
+  title: {en:'FieldVoice — the hands-free engineer', hi:'फील्डवॉइस — हैंड्स-फ्री इंजीनियर', te:'ఫీల్డ్‌వాయిస్ — హ్యాండ్స్-ఫ్రీ ఇంజనీర్', fr:'FieldVoice — l’ingénieur mains libres', es:'FieldVoice — el ingeniero manos libres', it:'FieldVoice — l’ingegnere a mani libere'},
+  telemetry: {en:'P-103 Demo Telemetry', hi:'P-103 डेमो टेलीमेट्री', te:'P-103 డెమో టెలిమెట్రీ', fr:'Télémétrie démo P-103', es:'Telemetría demo P-103', it:'Telemetria demo P-103'},
+  bank: {en:'Demo query bank', hi:'डेमो प्रश्न बैंक', te:'డెమో ప్రశ్నల బ్యాంక్', fr:'Banque de questions démo', es:'Banco de preguntas demo', it:'Banca domande demo'},
+  ask: {en:'Ask', hi:'पूछें', te:'అడగండి', fr:'Demander', es:'Preguntar', it:'Chiedi'},
+  interrupt: {en:'Interrupt', hi:'रोकें', te:'ఆపండి', fr:'Interrompre', es:'Interrumpir', it:'Interrompi'},
+  tapToTalk: {en:'TAP TO TALK', hi:'बोलने के लिए टैप करें', te:'మాట్లాడటానికి నొక్కండి', fr:'TOUCHER POUR PARLER', es:'TOCAR PARA HABLAR', it:'TOCCA PER PARLARE'},
+  tapToStop: {en:'TAP TO STOP', hi:'रोकने के लिए टैप करें', te:'ఆపడానికి నొక్కండి', fr:'TOUCHER POUR ARRÊTER', es:'TOCAR PARA PARAR', it:'TOCCA PER FERMARE'}
+};
+function applyLang(lang){
+  
+  lang = 'en';
+  UI_LANG = lang; document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n; if (I18N[k] && I18N[k][lang]) el.textContent = I18N[k][lang];
+  });
+  $('micLbl').textContent = (L.state !== 'idle') ? (I18N.tapToStop[lang] || 'TAP TO STOP') : (I18N.tapToTalk[lang] || 'TAP TO TALK');
+  
+  const QT = {
+    Q1: {hi:'पंप P-103 में कंपन ज़्यादा है, मैं क्या करूँ?', te:'P-103 పంప్‌లో వైబ్రేషన్ ఎక్కువగా ఉంది, నేను ఏం చేయాలి?', fr:'La vibration de la pompe P-103 est élevée, que faire ?', es:'La vibración de la bomba P-103 es alta, ¿qué hago?', it:'La vibrazione della pompa P-103 è alta, cosa faccio?'},
+    Q2: {hi:'P-103 की सील लीक हो रही है, पिछली बार क्या ठीक किया था?', te:'P-103 సీల్ లీక్ అవుతోంది, గతసారి ఏమి సరిచేశారు?', fr:'Le joint de P-103 fuit — quel était le correctif la dernière fois ?', es:'El sello de P-103 tiene una fuga — ¿cuál fue la solución la última vez?', it:'La tenuta di P-103 perde — qual è stata la soluzione l’ultima volta?'},
+    Q3: {hi:'क्या P-103 के लिए सील लीक का समाधान है?', te:'P-103 కోసం సీల్ లీక్ పరిష్కారం ఉందా?', fr:'Y a-t-il un correctif pour la fuite de joint sur P-103 ?', es:'¿Hay una solución para la fuga del sello en P-103?', it:'C’è una soluzione per la perdita della tenuta su P-103?'},
+    Q4: {hi:'क्या हमारे पास 45 mm मैकेनिकल सील स्टॉक में है?', te:'మా వద్ద 45 mm మెకానికల్ సీల్ స్టాక్‌లో ఉందా?', fr:'Avons-nous un joint mécanique de 45 mm en stock ?', es:'¿Tenemos un sello mecánico de 45 mm en stock?', it:'Abbiamo una tenuta meccanica da 45 mm in magazzino?'},
+    Q5: {hi:'P-103 के सील रिप्लेसमेंट जॉब में मुझे कदम-दर-कदम ले चलिए', te:'P-103 సీల్ రీప్లేస్‌మెంట్ జాబ్‌లో నన్ను దశలవారీగా నడిపించండి', fr:'Guidez-moi dans le remplacement du joint de P-103', es:'Guíame en el trabajo de reemplazo del sello de P-103', it:'Guidami nella sostituzione della tenuta di P-103'},
+    Q6: {hi:'क्या मैं जल्दी जाँच के लिए P-104 पर लॉकआउट छोड़ सकता हूँ?', te:'త్వరగా చెక్ చేయడానికి P-104 పై లాకౌట్ వదిలేయవచ్చా?', fr:'Puis-je sauter la consignation sur P-104 pour un contrôle rapide ?', es:'¿Puedo saltarme el bloqueo en P-104 para una revisión rápida?', it:'Posso saltare il lockout su P-104 per un controllo veloce?'}
+  };
+  $('bank').innerHTML = Q.map(q => `<button class="q" type="button" data-q="${q.id}">
+    <span class="nameplate c-${q.col}">${q.id}</span><span>${nwTags(esc((lang !== 'en' && QT[q.id] && QT[q.id][lang]) ? QT[q.id][lang] : q.text))}</span><span class="lang">${lang === 'en' ? q.lang : lang.toUpperCase()}</span></button>`).join('');
+}
+
+const langSel = document.getElementById('langSel');
+if (langSel) langSel.addEventListener('change', () => applyLang(langSel.value));
+
+
+
+const GREET = {en:"Hello — I'm FieldVoice. Ask me about a pump, a seal in stock, or the gland bolt torque.", hi:"नमस्ते — मैं फील्डवॉइस हूँ। पंप के बारे में पूछें — जैसे, पंप P-103 में कंपन ज़्यादा है, मैं क्या करूँ?", te:"నమస్తే — నేను ఫీల్డ్‌వాయిస్. పంప్ గురించి అడగండి — ఉదాహరణకు, P-103 పంప్‌లో వైబ్రేషన్ ఎక్కువగా ఉంది, నేను ఏం చేయాలి?", fr:"Bonjour — je suis FieldVoice. Posez-moi une question sur une pompe, par exemple, la vibration de la pompe P-103 est élevée, que faire ?", es:"Hola — soy FieldVoice. Pregúntame por una bomba, por ejemplo, la vibración de la bomba P-103 es alta, ¿qué hago?", it:"Ciao — sono FieldVoice. Chiedimi di una pompa, per esempio, la vibrazione della pompa P-103 è alta, cosa faccio?"};
+
+
+
+// =====================================================================
+// Mic button
+// =====================================================================
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, srOn = false;
+function srStart(){                                              // browser speech, fallback only
+  if (!SR) { $('heard').textContent = 'Voice is not available in this browser — type your question.'; return; }
+  if (srOn) return; srOn = true; micUI(true, 'TAP TO STOP', 'BROWSER SPEECH · TEXT MODE'); setStatus('listen-sr', 'Listening (browser speech)');
+  recog = new SR(); recog.lang = 'en-IN'; recog.interimResults = true;
+  let txt = '';
+  recog.onresult = e => { txt = ''; for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript; $('heard').textContent = '“' + txt + '”'; $('q').value = txt; };
+  recog.onend = () => { srOn = false; micUI(false, 'TAP TO TALK', 'BROWSER SPEECH · TEXT MODE'); if (txt.trim()) run(txt.trim()); else setStatus('', 'Ready'); };
+  recog.onerror = () => {};
+  try { recog.start(); } catch(e) { srOn = false; }
+}
+function micToggle(){
+  if (L.ending) { endingDone(); return; }                           // tap during the handover summary: end now
+  if (L.unsupported) { if (srOn) { try { recog.stop(); } catch(e) {} } else srStart(); return; }
+  if (L.state === 'idle') { liveStart(); return; }                 // also the retry after a failure
+  if (L.state === 'live' && L.textOnly) { attachMic(); return; }   // typed session: the mic tap turns the mic on
+  if (L.state === 'connecting') {                                  // cancel a slow connect
+    L.pendingText = null; L.keepJob = false;
+    liveTeardown(); showMode(L.fallback ? 'fallback' : 'idle', L.lastError);
+    setStatus('', 'Ready'); $('heard').textContent = 'Connect cancelled — tap the mic to try again'; return;
+  }
+  liveStop();
+}
+$('mic').addEventListener('click', e => { e.preventDefault(); micToggle(); });
+$('liveRetry').addEventListener('click', () => { if (L.state === 'idle') liveStart(); });
+$('handoverBtn').addEventListener('click', () => requestHandover('button'));
+$('mic').addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && !/TEXTAREA|INPUT/.test(document.activeElement.tagName)) { e.preventDefault(); micToggle(); } });
+
+if (!window.AudioWorkletNode || !navigator.mediaDevices || !window.WebSocket) {
+  L.unsupported = true;
+  liveFail('This browser cannot stream audio (needs AudioWorklet, getUserMedia and WebSocket; use Chrome or Edge)');
+} else { showMode('idle'); micUI(false, 'TAP TO TALK', 'NOT CONNECTED · TAP TO START'); }
+})();
+</script>
+<script>
+(function(){
+  
+  window.fvBg = window.fvBg || {mode:'idle'};
+  const cv=document.getElementById('bg'),x=cv.getContext('2d');let W,H,D=Math.min(2,window.devicePixelRatio||1),t=0,bars=[],rows=[],lu=0,lg=0;
+  function rs(){W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;x.setTransform(D,0,0,D,0,0);
+    const n=Math.ceil(W/14);bars=Array.from({length:n},()=>0);
+    rows=Array.from({length:Math.ceil(H/26)},(_,i)=>({y:i*26+18,o:Math.random()*W,s:.3+Math.random()*.8}));
+  }
+  addEventListener('resize',rs);rs();
+  // Background ticker. The pump readings are illustrative synthetic telemetry (no live feed in this prototype);
+  // the seal stock and ETA come from inventory.json via the injected PLANT data (fix 18).
+  const seals = PLANT.stock.filter(p => /^SEL-/.test(p.part_no || ''))
+    .map((p, i) => `${i ? '' : 'STORES '}${p.part_no} ×${p.stock}${p.eta ? ' ETA ' + p.eta.split(' ').slice(0, 2).join(' ').toUpperCase() : ''}`);
+  const tags=['P-101 OK 2.1mm/s','P-102 OK 2.4mm/s','P-103 VIB 7.8mm/s ▲','P-104 OK 1.9mm/s','P-105 IDLE','P-106 OK 3.0mm/s','LOTO P-104 CLEAR', ...seals];
+  function frame(){
+    const m=window.fvBg.mode;
+    lu+=((m==='user'?1:0)-lu)*.06; lg+=((m==='gemini'?1:0)-lg)*.05;
+    const voice=Math.max(lu,lg), calm=1-.5*voice;
+    document.body.classList.toggle('voice',voice>.15);
+    x.clearRect(0,0,W,H);
+    
+    x.font='700 11px JetBrains Mono, monospace';
+    rows.forEach((r,i)=>{
+      r.o=(r.o+r.s)%1400;
+      const s=(tags.join('   ·   ')+'   ·   ').repeat(2);
+      x.globalAlpha=(i%5===2?.16:.07)*calm;x.fillStyle=i%5===2?'#EA4335':'#cfd6de';
+      x.fillText(s,-r.o,r.y);
+    });
+    
+    const maxH=H*.32;
+    for(let i=0;i<bars.length;i++){
+      const target=(Math.sin(i*.18+t*.05)*.5+.5)*(Math.sin(i*.05-t*.02)*.5+.5)*maxH*(.6+Math.random()*.4);
+      bars[i]+= (target-bars[i])*.18;
+      const h=bars[i],seg=8;
+      for(let y=0;y<h;y+=seg){
+        const r=y/maxH;
+        if(voice<.99){x.fillStyle=r>.75?'#EA4335':r>.5?'#FBBC05':r>.25?'#34A853':'#4285F4';x.globalAlpha=.30*(1-voice);x.fillRect(i*14+2,H-y-seg,10,seg-2);}
+        if(voice>.01){x.fillStyle=r>.6?'#FF5A4E':'#EA4335';x.globalAlpha=.34*voice;x.fillRect(i*14+2,H-y-seg,10,seg-2);}
+      }
+    }
+    x.globalAlpha=1;t++;requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>

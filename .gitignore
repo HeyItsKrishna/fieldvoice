@@ -1,0 +1,5 @@
+# never commit these
+submission-texts.md
+__pycache__/
+*.pyc
+retrieval_test_results.md
